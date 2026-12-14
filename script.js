@@ -130,7 +130,7 @@ const dayCounterPanel = document.getElementById("daycounter-panel");
 
 // The Day Counter is locked until the contest starts.
 // Flip this to true (or remove the `disabled` attribute in index.html) to enable it.
-const DAYCOUNTER_ENABLED = false;
+const DAYCOUNTER_ENABLED = true;
 dayCounterBtn.disabled = !DAYCOUNTER_ENABLED;
 
 // 1. Toggle panel open/close when clicking the Day Counter clock button
