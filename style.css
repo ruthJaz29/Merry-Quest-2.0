@@ -192,12 +192,24 @@ body {
   background-repeat: no-repeat;
 }
 
-.app-frame.day-bg {
-  background-image: url("./Images&Icons/MainBG_Day.png");
+/* Background layer sits behind everything and zooms + blurs when focusing a bulb */
+.background-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: rgb(10, 38, 31);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(1);
+  filter: blur(0);
+  transition: transform 0.5s ease-in-out, filter 0.5s ease-in-out;
+  pointer-events: none;
 }
 
-.app-frame.night-bg {
-  background-image: url("./Images&Icons/MainBG_Night.png");
+.bulb-zoom-active .background-layer {
+  transform: scale(1.06);
+  filter: blur(6px);
 }
 
 .music-btn {
@@ -347,6 +359,11 @@ body {
   text-align: center;
   line-height: 1.3;
   padding: 0 0.4rem;
+}
+
+#day-label {
+  font-size: clamp(0.62rem, 1.4vw, 0.9rem);
+  line-height: 1.35;
 }
 
 /* Bottom Half: Centered inside the tan box */
@@ -823,6 +840,14 @@ body {
   position: relative;
   display: inline-block;
   line-height: 0; /* Removes tiny bottom image gap */
+  transform: scale(1);
+  transform-origin: var(--bulb-origin-x, 50%) var(--bulb-origin-y, 50%);
+  transition: transform 0.5s ease-in-out;
+  will-change: transform;
+}
+
+.tree-wrapper.tree-zoomed {
+  transform: scale(1.85);
 }
 
 /* Each bulb scales proportionally to the tree width */
@@ -839,6 +864,18 @@ body {
 .bulb:hover {
   transform: translate(-50%, -50%) scale(1.25);
   filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.85));
+}
+
+/* Active bulb: stronger pulsing gold glow */
+@keyframes active-bulb-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.7))
+            drop-shadow(0 0 16px rgba(255, 215, 0, 0.35));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px rgba(255, 215, 0, 1))
+            drop-shadow(0 0 28px rgba(255, 215, 0, 0.6));
+  }
 }
 /* Full-screen dimmed backdrop that centers the wooden board */
 .modal-overlay {
@@ -1066,6 +1103,112 @@ body {
   filter: grayscale(1);
 }
 
+/* View Current Bulb button (bottom-left on desktop, last item in the side flex on mobile) */
+.view-current-bulb {
+  position: fixed;
+  left: clamp(8px, 1.8vw, 20px);
+  bottom: clamp(20px, 3vw, 36px);
+  width: clamp(140px, 18vw, 260px);
+  height: clamp(140px, 18vw, 260px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.view-current-bulb-btn {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, 0.3vw, 4px);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.view-current-bulb-icon {
+  width: min(224px, 86%);
+  height: auto;
+  display: block;
+}
+
+.view-current-bulb-label {
+  width: min(260px, 100%);
+  min-height: clamp(34px, 4.2vw, 52px);
+  box-sizing: border-box;
+  padding: 0.35rem 0.6rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  background-image: url("./Images&Icons/ViewCurrentBulbTextButton.png");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+
+  font-family: "Minecraft";
+  font-size: clamp(0.55rem, 0.85vw, 0.78rem);
+  font-weight: 600;
+  line-height: 1.25;
+  color: #1a1105;
+  letter-spacing: 0.5px;
+}
+
+.view-current-bulb-btn:hover {
+  transform: scale(1.03);
+  filter: brightness(1.06);
+}
+
+.view-current-bulb-btn:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 600px) {
+  .components {
+    right: 0.5rem;
+    align-items: flex-end;
+  }
+
+  .view-current-bulb {
+    position: static;
+    width: auto;
+    height: auto;
+    display: block;
+  }
+
+  .view-current-bulb-btn {
+    width: fit-content;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .view-current-bulb-icon {
+    display: none;
+  }
+
+  /* Match the Music Off button's sizing at this breakpoint */
+  .view-current-bulb-label {
+    width: auto;
+    min-height: auto;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+}
+
+@media (max-width: 450px) {
+  .view-current-bulb-label {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.62rem;
+  }
+}
+
 /* ===== Loading Screen ===== */
 /* White splash shown on every page load/reload (inside the framed container) */
 .loading-screen {
@@ -1253,6 +1396,57 @@ body {
   animation: bulb-twinkle 4s ease-in-out infinite;
 }
 
+.bulb--active {
+  animation: bulb-twinkle 4s ease-in-out infinite, active-bulb-pulse 2s ease-in-out infinite;
+}
+
+/* While zoomed, clearly single out the unlocked bulb */
+.bulb-zoom-active .bulb--active {
+  transform: translate(-50%, -50%) scale(1.18);
+}
+
+.bulb-zoom-active .bulb:not(.bulb--active) {
+  filter: blur(0.8px) brightness(0.55) saturate(0.6);
+}
+
+/* Small DAY 1 tag beside the unlocked bulb */
+.bulb-day-tag {
+  position: absolute;
+  left: var(--bulb-origin-x, 50%);
+  top: var(--bulb-origin-y, 50%);
+  transform: translate(12px, -50%) scale(0.9);
+  z-index: 20;
+  min-width: 2.5rem;
+  min-height: 1.1rem;
+  padding: 0.35rem 0.55rem 0.15rem;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 1px solid #d4af37;
+  border-radius: 4px;
+  background: rgba(10, 38, 31, 0.92);
+  color: #ffd700;
+  font-family: "Minecraft", monospace;
+  font-size: clamp(0.58rem, 1vw, 0.75rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease;
+}
+
+.tree-zoomed .bulb-day-tag,
+.day-tag-active .bulb-day-tag {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(12px, -50%) scale(1);
+}
+
 /* ===== Event notification banner ===== */
 .event-banner {
   position: absolute;
@@ -1429,6 +1623,11 @@ body {
   .register-btn::after,
   .event-banner-progress-fill {
     animation: none !important;
+  }
+
+  .tree-wrapper,
+  .background-layer {
+    transition: none !important;
   }
 }
 

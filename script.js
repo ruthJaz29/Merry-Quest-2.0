@@ -5,6 +5,7 @@ function updateDayNightTheme() {
   const isDaytime = currentHour >= 6 && currentHour < 18; // 6:00 AM to 5:59 PM
 
   const frame = document.querySelector(".app-frame");
+  const bgLayer = document.querySelector(".background-layer");
   const treeImg = document.getElementById("christmas-tree");
   const themeTarget = frame || document.body;
 
@@ -13,6 +14,9 @@ function updateDayNightTheme() {
     themeTarget.classList.add("day-bg");
     themeTarget.classList.remove("night-bg");
 
+    if (bgLayer) {
+      bgLayer.style.backgroundImage = 'url("./Images&Icons/MainBG_Day.png")';
+    }
     if (treeImg) {
       treeImg.src = "./Images&Icons/Day_TreeImage.png";
     }
@@ -21,6 +25,9 @@ function updateDayNightTheme() {
     themeTarget.classList.add("night-bg");
     themeTarget.classList.remove("day-bg");
 
+    if (bgLayer) {
+      bgLayer.style.backgroundImage = 'url("./Images&Icons/MainBG_Night.png")';
+    }
     if (treeImg) {
       treeImg.src = "./Images&Icons/Night_TreeImage.png";
     }
@@ -149,41 +156,52 @@ document.addEventListener("click", (e) => {
 
 // 2. Countdown Controller (Set to null for 00:00:00 now; add a date string later!)
 // Example for later: const TARGET_CONTEST_TIME = "2026-12-14T10:00:00";
-const TARGET_CONTEST_TIME = "2026-12-14T20:30:00+05:30"; // Day 1 contest start (8:30 PM IST)
-const CURRENT_DAY_TEXT = "TIME TO CONTEST<br>[DAY 1]"; // Easily change to "DAY 2", "DAY 3", etc.
+const TARGET_CONTEST_TIME = "2026-12-14T22:30:00+05:30"; // Day 1 contest end (10:30 PM IST)
+const CURRENT_DAY_TEXT = "TIME REMAINING FOR CONTEST<br>TO END [DAY 1]"; // Easily change to "DAY 2", "DAY 3", etc.
 
 document.getElementById("day-label").innerHTML = CURRENT_DAY_TEXT;
 
-function updateCountdown() {
-  const hoursEl = document.getElementById("cd-hours");
-  const minsEl = document.getElementById("cd-mins");
-  const secsEl = document.getElementById("cd-secs");
-
+function getRemainingTime() {
   if (!TARGET_CONTEST_TIME) {
-    hoursEl.textContent = "00";
-    minsEl.textContent = "00";
-    secsEl.textContent = "00";
-    return;
+    return { hours: 0, minutes: 0, seconds: 0, text: "00:00:00" };
   }
 
-  const now = new Date().getTime();
-  const distance = new Date(TARGET_CONTEST_TIME).getTime() - now;
-
+  const distance = new Date(TARGET_CONTEST_TIME).getTime() - Date.now();
   if (distance <= 0) {
-    hoursEl.textContent = "00";
-    minsEl.textContent = "00";
-    secsEl.textContent = "00";
-    return;
+    return { hours: 0, minutes: 0, seconds: 0, text: "00:00:00" };
   }
 
   const hours = Math.floor(distance / (1000 * 60 * 60));
   const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
   const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
+  return {
+    hours,
+    minutes,
+    seconds,
+    text: [hours, minutes, seconds]
+      .map((value) => String(value).padStart(2, "0"))
+      .join(":"),
+  };
+}
+
+function updateCountdown() {
+  const hoursEl = document.getElementById("cd-hours");
+  const minsEl = document.getElementById("cd-mins");
+  const secsEl = document.getElementById("cd-secs");
+  const remaining = getRemainingTime();
+
   // Pads single digits with a leading zero (e.g., 9 -> "09")
-  hoursEl.textContent = String(hours).padStart(2, "0");
-  minsEl.textContent = String(minutes).padStart(2, "0");
-  secsEl.textContent = String(seconds).padStart(2, "0");
+  hoursEl.textContent = String(remaining.hours).padStart(2, "0");
+  minsEl.textContent = String(remaining.minutes).padStart(2, "0");
+  secsEl.textContent = String(remaining.seconds).padStart(2, "0");
+
+  // Keep the CURRENT EVENT banner in sync while it is visible.
+  const banner = document.getElementById("event-banner");
+  const bannerMessage = document.getElementById("event-banner-message");
+  if (banner && bannerMessage && !banner.classList.contains("hidden")) {
+    bannerMessage.textContent = getCurrentEventMessage();
+  }
 }
 
 updateCountdown();
@@ -316,21 +334,7 @@ const eventBannerMessage = document.getElementById("event-banner-message");
 const eventBannerFill = document.getElementById("event-banner-progress-fill");
 
 function getCurrentEventMessage() {
-  if (!TARGET_CONTEST_TIME) return "Day 1 contest starts soon";
-  const diff = new Date(TARGET_CONTEST_TIME).getTime() - Date.now();
-  if (diff <= 0) return "Day 1 contest has started";
-  const totalMinutes = Math.round(diff / 60000);
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  let approx;
-  if (hours > 0 && minutes > 0) {
-    approx = `about ${hours} hr ${minutes} min`;
-  } else if (hours > 0) {
-    approx = `about ${hours} hr`;
-  } else {
-    approx = `about ${Math.max(1, minutes)} min`;
-  }
-  return `Day 1 contest starts in ${approx}`;
+  return `DAY 1 CONTEST HAS STARTED - REMAINING TIME ${getRemainingTime().text}`;
 }
 
 function showEventBanner() {
@@ -461,3 +465,63 @@ document.querySelectorAll(".bulb").forEach((bulb, index) => {
   observer.observe(document.documentElement, { childList: true, subtree: true });
   window.addEventListener("load", () => window.setTimeout(() => observer.disconnect(), 8000));
 })();
+
+/* Day 1 - Active bulb + zoom focus */
+const ACTIVE_BULB = 7;
+const activeBulb = document.getElementById(`bulb-${ACTIVE_BULB}`);
+const treeWrapper = document.querySelector(".tree-wrapper");
+const appFrame = document.querySelector(".app-frame");
+const viewBulbBtn = document.getElementById("view-current-bulb-btn");
+const bulbDayTag = document.getElementById("bulb-day-tag");
+
+if (activeBulb) {
+  activeBulb.src = "./Images&Icons/Bulb_Active.png";
+  activeBulb.classList.add("bulb--active");
+  if (treeWrapper) {
+    // Zoom toward the active bulb using its own tree-relative coordinates.
+    treeWrapper.style.setProperty("--bulb-origin-x", activeBulb.style.left || "50%");
+    treeWrapper.style.setProperty("--bulb-origin-y", activeBulb.style.top || "50%");
+
+    // Clicking the unlocked bulb itself reveals its DAY 1 tag.
+    activeBulb.addEventListener("click", (e) => {
+      e.stopPropagation();
+      treeWrapper.classList.toggle("day-tag-active");
+    });
+  }
+}
+
+function setBulbZoom(zoomed) {
+  if (treeWrapper) treeWrapper.classList.toggle("tree-zoomed", zoomed);
+  if (appFrame) appFrame.classList.toggle("bulb-zoom-active", zoomed);
+  if (viewBulbBtn) viewBulbBtn.setAttribute("aria-pressed", String(zoomed));
+}
+
+if (viewBulbBtn) {
+  viewBulbBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const zoomed = treeWrapper && treeWrapper.classList.contains("tree-zoomed");
+    setBulbZoom(!zoomed);
+  });
+}
+
+// Clicking anywhere else closes the zoom / bulb-revealed tag; other controls still handle their own click.
+document.addEventListener("click", (e) => {
+  if (!treeWrapper) return;
+
+  const zoomed = treeWrapper.classList.contains("tree-zoomed");
+  const tagActive = treeWrapper.classList.contains("day-tag-active");
+
+  if (zoomed) {
+    if (viewBulbBtn && viewBulbBtn.contains(e.target)) return;
+    if (activeBulb && activeBulb.contains(e.target)) return;
+    setBulbZoom(false);
+  }
+
+  if (
+    tagActive &&
+    !(activeBulb && activeBulb.contains(e.target)) &&
+    !(bulbDayTag && bulbDayTag.contains(e.target))
+  ) {
+    treeWrapper.classList.remove("day-tag-active");
+  }
+});

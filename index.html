@@ -14,6 +14,9 @@
 
 <body>
   <div class="app-frame">
+  <!-- Background layer (zooms + blurs slightly when focusing on a bulb) -->
+  <div class="background-layer" aria-hidden="true"></div>
+
   <!-- Loading screen (covers the page on every load/reload) -->
   <div id="loading-screen" class="loading-screen" role="status" aria-label="Loading">
     <img src="./Images&Icons/LoadingPageLogo.png" alt="Merry Quest" class="loading-logo">
@@ -90,6 +93,14 @@
       <button type="button" id="music-toggle-btn" class="music-btn" title="Toggle Christmas Music">
     🔇 Music Off
   </button>
+
+      <!-- View Current Bulb (in the side-button flex; bottom-left on desktop) -->
+      <div class="view-current-bulb">
+        <button type="button" class="view-current-bulb-btn" id="view-current-bulb-btn" aria-label="View Current Unlocked Bulb">
+          <img src="./Images&Icons/ViewCurrentBulbIconContainer.png" alt="" class="view-current-bulb-icon">
+          <span class="view-current-bulb-label">VIEW CURRENT<br>UNLOCKED BULB</span>
+        </button>
+      </div>
     </div>
     <div id="daycounter-panel" class="daycounter-bg-container hidden">
   
@@ -151,14 +162,18 @@
           alt="Bulb 17">
         <img src="./Images&Icons/Bulb_Inactive.png" class="bulb" id="bulb-18" style="top: 56%; left: 41%;"
           alt="Bulb 18">
+
+        <!-- Day tag shown only when the unlocked bulb is opened/zoomed -->
+        <span class="bulb-day-tag" id="bulb-day-tag" aria-hidden="true">DAY 1</span>
       </div>
-      <a class="register-link disabled" aria-disabled="true" tabindex="-1">
+      <a class="register-link" href="https://www.hackerrank.com/merryquest2-0-day1" id="enter-contest-link" target="_blank" rel="noopener noreferrer">
         <div class="register-btn">
           ENTER CONTEST
         </div>
       </a>
     </div>
   </main>
+
   <div id="announcement-modal" class="modal-overlay hidden">
     <div class="announcment-bg-container">
 
