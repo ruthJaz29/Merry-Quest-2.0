@@ -1396,16 +1396,16 @@ body {
   animation: bulb-twinkle 4s ease-in-out infinite;
 }
 
-.bulb--active {
+.bulb--current {
   animation: bulb-twinkle 4s ease-in-out infinite, active-bulb-pulse 2s ease-in-out infinite;
 }
 
-/* While zoomed, clearly single out the unlocked bulb */
-.bulb-zoom-active .bulb--active {
+/* While zoomed, clearly single out the current day's unlocked bulb */
+.bulb-zoom-active .bulb--current {
   transform: translate(-50%, -50%) scale(1.18);
 }
 
-.bulb-zoom-active .bulb:not(.bulb--active) {
+.bulb-zoom-active .bulb:not(.bulb--current) {
   filter: blur(0.8px) brightness(0.55) saturate(0.6);
 }
 
