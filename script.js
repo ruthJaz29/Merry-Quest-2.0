@@ -333,12 +333,17 @@ const eventBanner = document.getElementById("event-banner");
 const eventBannerMessage = document.getElementById("event-banner-message");
 const eventBannerFill = document.getElementById("event-banner-progress-fill");
 
+// 
 function getCurrentEventMessage() {
-  if (!TARGET_CONTEST_TIME) return "DAY 3 CONTEST STARTS IN APPROXIMATELY 0 HOURS";
+  if (!TARGET_CONTEST_TIME) return "DAY 3 CONTEST ENDS IN APPROXIMATELY 0 HOURS";
+
   const diff = new Date(TARGET_CONTEST_TIME).getTime() - Date.now();
-  if (diff <= 0) return "DAY 3 CONTEST HAS STARTED";
+
+  if (diff <= 0) return "DAY 3 CONTEST HAS ENDED";
+
   const hours = Math.ceil(diff / 3600000);
-  return `DAY 3 CONTEST STARTS IN APPROXIMATELY ${hours} HOURS`;
+
+  return `DAY 3 CONTEST ENDS IN APPROXIMATELY ${hours} HOURS`;
 }
 
 function showEventBanner() {
