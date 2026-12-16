@@ -1071,6 +1071,7 @@ body {
   font-weight: 600;
   color: #1a1105; /* Deep brown-black ink for high contrast on gold */
   letter-spacing: 1px;
+  text-decoration: none;
 
   cursor: pointer;
   transition: transform 0.2s ease, filter 0.2s ease;

@@ -156,8 +156,8 @@ document.addEventListener("click", (e) => {
 
 // 2. Countdown Controller (Set to null for 00:00:00 now; add a date string later!)
 // Example for later: const TARGET_CONTEST_TIME = "2026-12-14T10:00:00";
-const TARGET_CONTEST_TIME = "2026-12-16T20:30:00+05:30"; // Day 3 contest start (8:30 PM IST)
-const CURRENT_DAY_TEXT = "DAY 3 CONTEST<br>STARTS IN"; // Easily change to "DAY 2", "DAY 3", etc.
+const TARGET_CONTEST_TIME = "2026-12-16T22:30:00+05:30"; // Day 3 contest ends at (10:30 PM IST)
+const CURRENT_DAY_TEXT = "CONTEST<br>ENDS IN"; // Easily change to "DAY 2", "DAY 3", etc.
 
 document.getElementById("day-label").innerHTML = CURRENT_DAY_TEXT;
 
