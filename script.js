@@ -156,8 +156,8 @@ document.addEventListener("click", (e) => {
 
 // 2. Countdown Controller (Set to null for 00:00:00 now; add a date string later!)
 // Example for later: const TARGET_CONTEST_TIME = "2026-12-14T10:00:00";
-const TARGET_CONTEST_TIME = "2026-12-17T20:30:00+05:30"; // Day 4 contest start (8:30 PM IST)
-const CURRENT_DAY_TEXT = "DAY 4 CONTEST<br>STARTS IN"; // Easily change to "DAY 2", "DAY 3", etc.
+const TARGET_CONTEST_TIME = "2026-12-17T22:30:00+05:30"; // Day 4 contest end (10:30 PM IST)
+const CURRENT_DAY_TEXT = "DAY 4 CONTEST<br>ENDS IN"; // Easily change to "DAY 2", "DAY 3", etc.
 
 document.getElementById("day-label").innerHTML = CURRENT_DAY_TEXT;
 
@@ -335,11 +335,7 @@ const eventBannerFill = document.getElementById("event-banner-progress-fill");
 
 // 
 function getCurrentEventMessage() {
-  if (!TARGET_CONTEST_TIME) return "DAY 4 CONTEST STARTS IN APPROXIMATELY 0 HOURS";
-  const diff = new Date(TARGET_CONTEST_TIME).getTime() - Date.now();
-  if (diff <= 0) return "DAY 4 CONTEST HAS STARTED";
-  const hours = Math.ceil(diff / 3600000);
-  return `DAY 4 CONTEST STARTS IN APPROXIMATELY ${hours} HOURS`;
+  return `DAY 4 contest ends in ${getRemainingTime().text}`;
 }
 
 function showEventBanner() {
@@ -497,6 +493,25 @@ function hideBulbTag() {
   if (treeWrapper) treeWrapper.classList.remove("day-tag-active");
 }
 
+function zoomToBulb(bulb, day, zoomed) {
+  if (!treeWrapper) return;
+
+  if (bulb) {
+    treeWrapper.style.setProperty("--bulb-origin-x", bulb.style.left || "50%");
+    treeWrapper.style.setProperty("--bulb-origin-y", bulb.style.top || "50%");
+  }
+
+  treeWrapper.classList.toggle("tree-zoomed", zoomed);
+  if (appFrame) appFrame.classList.toggle("bulb-zoom-active", zoomed);
+  if (viewBulbBtn) viewBulbBtn.setAttribute("aria-pressed", String(zoomed));
+
+  if (zoomed && bulb && day != null) {
+    showBulbTag(bulb, day);
+  } else {
+    hideBulbTag();
+  }
+}
+
 LIT_BULBS.forEach(({ bulb: num, day }) => {
   const bulb = document.getElementById(`bulb-${num}`);
   if (!bulb) return;
@@ -504,22 +519,22 @@ LIT_BULBS.forEach(({ bulb: num, day }) => {
   bulb.src = "./Images&Icons/Bulb_Active.png";
   bulb.classList.add("bulb--lit");
 
-  // Clicking any unlocked bulb reveals its own DAY tag.
+  // Clicking any unlocked bulb zooms to it and reveals its own DAY tag.
   bulb.addEventListener("click", (e) => {
     e.stopPropagation();
     if (!treeWrapper) return;
 
-    const isSameTag =
-      treeWrapper.classList.contains("day-tag-active") &&
+    const isSameZoomedBulb =
+      treeWrapper.classList.contains("tree-zoomed") &&
       bulbDayTag &&
       bulbDayTag.textContent === `DAY ${day}`;
 
-    if (isSameTag) {
-      hideBulbTag();
+    if (isSameZoomedBulb) {
+      zoomToBulb(bulb, day, false);
       return;
     }
 
-    showBulbTag(bulb, day);
+    zoomToBulb(bulb, day, true);
   });
 });
 
@@ -534,32 +549,18 @@ if (activeBulb) {
 }
 
 function setBulbZoom(zoomed) {
-  if (treeWrapper) {
-    // Always zoom to the current day's bulb.
-    if (activeBulb) {
-      treeWrapper.style.setProperty("--bulb-origin-x", activeBulb.style.left || "50%");
-      treeWrapper.style.setProperty("--bulb-origin-y", activeBulb.style.top || "50%");
-    }
-    treeWrapper.classList.toggle("tree-zoomed", zoomed);
-
-    // Show the current day's tag while zoomed to that bulb.
-    if (zoomed) {
-      const current = LIT_BULBS.find((entry) => entry.bulb === CURRENT_BULB);
-      if (current && activeBulb) showBulbTag(activeBulb, current.day);
-    } else {
-      hideBulbTag();
-    }
-  }
-
-  if (appFrame) appFrame.classList.toggle("bulb-zoom-active", zoomed);
-  if (viewBulbBtn) viewBulbBtn.setAttribute("aria-pressed", String(zoomed));
+  // "View Current Unlocked Bulb" always targets the current day's bulb.
+  const current = LIT_BULBS.find((entry) => entry.bulb === CURRENT_BULB);
+  zoomToBulb(activeBulb, current ? current.day : null, zoomed);
 }
 
 if (viewBulbBtn) {
   viewBulbBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const zoomed = treeWrapper && treeWrapper.classList.contains("tree-zoomed");
-    setBulbZoom(!zoomed);
+    const currentTag = bulbDayTag && bulbDayTag.textContent === `DAY ${LIT_BULBS.find((entry) => entry.bulb === CURRENT_BULB)?.day ?? ""}`;
+    // Toggle off only when already zoomed to the current day's bulb; otherwise zoom to current.
+    setBulbZoom(!(zoomed && currentTag));
   });
 }
 
@@ -577,7 +578,7 @@ document.addEventListener("click", (e) => {
   if (zoomed) {
     if (viewBulbBtn && viewBulbBtn.contains(e.target)) return;
     if (clickedLitBulb) return;
-    setBulbZoom(false);
+    zoomToBulb(null, null, false);
     return;
   }
 
