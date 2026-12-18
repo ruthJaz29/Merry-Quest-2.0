@@ -156,8 +156,8 @@ document.addEventListener("click", (e) => {
 
 // 2. Countdown Controller (Set to null for 00:00:00 now; add a date string later!)
 // Example for later: const TARGET_CONTEST_TIME = "2026-12-14T10:00:00";
-const TARGET_CONTEST_TIME = "2026-12-17T22:30:00+05:30"; // Day 4 contest end (10:30 PM IST)
-const CURRENT_DAY_TEXT = "DAY 4 CONTEST<br>ENDS IN"; // Easily change to "DAY 2", "DAY 3", etc.
+const TARGET_CONTEST_TIME = "2026-12-18T20:30:00+05:30"; // Day 5 contest start (8:30 PM IST)
+const CURRENT_DAY_TEXT = "DAY 5 CONTEST<br>STARTS IN"; // Easily change to "DAY 2", "DAY 3", etc.
 
 document.getElementById("day-label").innerHTML = CURRENT_DAY_TEXT;
 
@@ -335,7 +335,11 @@ const eventBannerFill = document.getElementById("event-banner-progress-fill");
 
 // 
 function getCurrentEventMessage() {
-  return `DAY 4 contest ends in ${getRemainingTime().text}`;
+  if (!TARGET_CONTEST_TIME) return "DAY 5 CONTEST STARTS IN APPROXIMATELY 0 HOURS";
+  const diff = new Date(TARGET_CONTEST_TIME).getTime() - Date.now();
+  if (diff <= 0) return "DAY 5 CONTEST HAS STARTED";
+  const hours = Math.ceil(diff / 3600000);
+  return `DAY 5 CONTEST STARTS IN APPROXIMATELY ${hours} HOURS`;
 }
 
 function showEventBanner() {
@@ -467,14 +471,15 @@ document.querySelectorAll(".bulb").forEach((bulb, index) => {
   window.addEventListener("load", () => window.setTimeout(() => observer.disconnect(), 8000));
 })();
 
-/* Day 4 - Active bulbs + zoom focus */
+/* Day 5 - Active bulbs + zoom focus */
 const LIT_BULBS = [
   { bulb: 7, day: 1 },
   { bulb: 3, day: 2 },
   { bulb: 10, day: 3 },
   { bulb: 16, day: 4 },
+  { bulb: 5, day: 5 },
 ]; // Bulbs unlocked so far (stay lit across days)
-const CURRENT_BULB = 16; // Today's unlocked bulb (zoom/tag target)
+const CURRENT_BULB = 5; // Today's unlocked bulb (zoom/tag target)
 
 const treeWrapper = document.querySelector(".tree-wrapper");
 const appFrame = document.querySelector(".app-frame");
@@ -496,9 +501,13 @@ function hideBulbTag() {
 function zoomToBulb(bulb, day, zoomed) {
   if (!treeWrapper) return;
 
+  // Focus styling follows the bulb being zoomed to (not just the current day's bulb).
+  document.querySelectorAll(".bulb--focused").forEach((el) => el.classList.remove("bulb--focused"));
+
   if (bulb) {
     treeWrapper.style.setProperty("--bulb-origin-x", bulb.style.left || "50%");
     treeWrapper.style.setProperty("--bulb-origin-y", bulb.style.top || "50%");
+    if (zoomed) bulb.classList.add("bulb--focused");
   }
 
   treeWrapper.classList.toggle("tree-zoomed", zoomed);
