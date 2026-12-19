@@ -866,6 +866,16 @@ body {
   filter: drop-shadow(0 0 8px rgba(255, 215, 0, 0.85));
 }
 
+/* Team winner bulbs: subtle glow in the team's color */
+.bulb--team {
+  filter: drop-shadow(0 0 3px var(--bulb-glow)) drop-shadow(0 0 7px var(--bulb-glow));
+}
+
+.bulb--team:hover {
+  transform: translate(-50%, -50%) scale(1.25);
+  filter: drop-shadow(0 0 6px var(--bulb-glow)) drop-shadow(0 0 14px var(--bulb-glow));
+}
+
 /* Active bulb: stronger pulsing gold glow */
 @keyframes active-bulb-pulse {
   0%, 100% {
@@ -1410,7 +1420,7 @@ body {
   filter: blur(0.8px) brightness(0.55) saturate(0.6);
 }
 
-/* Small DAY 1 tag beside the unlocked bulb */
+/* Small DAY tag beside the unlocked bulb */
 .bulb-day-tag {
   position: absolute;
   left: var(--bulb-origin-x, 50%);
@@ -1419,12 +1429,12 @@ body {
   z-index: 20;
   min-width: 2.5rem;
   min-height: 1.1rem;
-  padding: 0.35rem 0.55rem 0.15rem;
+  padding: 0.35rem 0.55rem 0.25rem;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  text-align: center;
+  justify-content: flex-start;
+  text-align: left;
   border: 1px solid #d4af37;
   border-radius: 4px;
   background: rgba(10, 38, 31, 0.92);
@@ -1432,9 +1442,10 @@ body {
   font-family: "Minecraft", monospace;
   font-size: clamp(0.58rem, 1vw, 0.75rem);
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.35;
   letter-spacing: 0.5px;
-  white-space: nowrap;
+  white-space: pre-line;
+  overflow-wrap: break-word;
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
@@ -1442,7 +1453,8 @@ body {
 }
 
 .tree-zoomed .bulb-day-tag,
-.day-tag-active .bulb-day-tag {
+.day-tag-active .bulb-day-tag,
+.bulb-day-tag.is-visible {
   opacity: 1;
   visibility: visible;
   transform: translate(12px, -50%) scale(1);

@@ -156,8 +156,8 @@ document.addEventListener("click", (e) => {
 
 // 2. Countdown Controller (Set to null for 00:00:00 now; add a date string later!)
 // Example for later: const TARGET_CONTEST_TIME = "2026-12-14T10:00:00";
-const TARGET_CONTEST_TIME = "2026-12-19T20:30:00+05:30"; // Day 5 contest start (8:30 PM IST)
-const CURRENT_DAY_TEXT = "DAY 5 CONTEST<br>STARTS IN"; // Easily change to "DAY 2", "DAY 3", etc.
+const TARGET_CONTEST_TIME = "2026-12-19T22:30:00+05:30"; // Day 5 contest end (10:30 PM IST)
+const CURRENT_DAY_TEXT = "DAY 5 CONTEST<br>ENDS IN"; // Easily change to "DAY 2", "DAY 3", etc.
 
 document.getElementById("day-label").innerHTML = CURRENT_DAY_TEXT;
 
@@ -335,11 +335,7 @@ const eventBannerFill = document.getElementById("event-banner-progress-fill");
 
 // 
 function getCurrentEventMessage() {
-  if (!TARGET_CONTEST_TIME) return "DAY 5 CONTEST STARTS IN APPROXIMATELY 0 HOURS";
-  const diff = new Date(TARGET_CONTEST_TIME).getTime() - Date.now();
-  if (diff <= 0) return "DAY 5 CONTEST HAS STARTED";
-  const hours = Math.ceil(diff / 3600000);
-  return `DAY 5 CONTEST STARTS IN APPROXIMATELY ${hours} HOURS`;
+  return `DAY 5 CONTEST ENDS IN ${getRemainingTime().text}, RESULTS OF DAY 1-5 HAS BEEN REVEALED`;
 }
 
 function showEventBanner() {
@@ -473,11 +469,11 @@ document.querySelectorAll(".bulb").forEach((bulb, index) => {
 
 /* Day 5 - Active bulbs + zoom focus */
 const LIT_BULBS = [
-  { bulb: 7, day: 1 },
-  { bulb: 3, day: 2 },
-  { bulb: 10, day: 3 },
-  { bulb: 16, day: 4 },
-  { bulb: 5, day: 5 },
+  { bulb: 7, day: 1, src: "./Images&Icons/Team_Bulbs/Codite.png", glow: "#FF8C00", team: "Codite" },
+  { bulb: 3, day: 2, src: "./Images&Icons/Team_Bulbs/Code Blooded.png", glow: "#A020D0", team: "Code Blooded" },
+  { bulb: 10, day: 3, src: "./Images&Icons/Team_Bulbs/Questmas Crew.png", glow: "#FF477E", team: "Questmas Crew" },
+  { bulb: 16, day: 4, src: "./Images&Icons/Team_Bulbs/The Sin Archbishops.png", glow: "#FF5722", team: "The Sin Archbishops" },
+  { bulb: 5, day: 5, src: "./Images&Icons/Bulb_Active.png" }, // Current day (no winner yet)
 ]; // Bulbs unlocked so far (stay lit across days)
 const CURRENT_BULB = 5; // Today's unlocked bulb (zoom/tag target)
 
@@ -486,19 +482,91 @@ const appFrame = document.querySelector(".app-frame");
 const viewBulbBtn = document.getElementById("view-current-bulb-btn");
 const bulbDayTag = document.getElementById("bulb-day-tag");
 
-function showBulbTag(bulb, day) {
-  if (!treeWrapper || !bulbDayTag || !bulb) return;
+function isMobileView() {
+  return window.matchMedia("(max-width: 600px)").matches;
+}
+
+function placeBulbTagForViewport(bulb) {
+  if (!bulbDayTag) return;
+
+  if (isMobileView()) {
+    // On mobile, show the tag below the "View Current Bulb" button (outside transformed tree).
+    if (bulbDayTag.parentElement !== document.body) {
+      document.body.appendChild(bulbDayTag);
+    }
+    const btn = document.getElementById("view-current-bulb-btn");
+    if (btn) {
+      const rect = btn.getBoundingClientRect();
+      bulbDayTag.style.position = "fixed";
+      bulbDayTag.style.left = `${rect.right}px`;
+      bulbDayTag.style.top = `${rect.bottom + 8}px`;
+      bulbDayTag.style.transform = "translateX(-100%)";
+      bulbDayTag.style.zIndex = "200";
+      bulbDayTag.style.maxWidth = "min(220px, calc(100vw - 16px))";
+    }
+  } else {
+    // Desktop: keep tag positioned relative to the bulb inside the tree wrapper.
+    if (treeWrapper && bulbDayTag.parentElement !== treeWrapper) {
+      treeWrapper.appendChild(bulbDayTag);
+    }
+    bulbDayTag.style.position = "";
+    bulbDayTag.style.left = "";
+    bulbDayTag.style.top = "";
+    bulbDayTag.style.transform = "";
+    bulbDayTag.style.zIndex = "";
+    bulbDayTag.style.maxWidth = "";
+  }
+}
+
+function showBulbTag(bulb, entry) {
+  if (!treeWrapper || !bulbDayTag || !bulb || !entry) return;
   treeWrapper.style.setProperty("--bulb-origin-x", bulb.style.left || "50%");
   treeWrapper.style.setProperty("--bulb-origin-y", bulb.style.top || "50%");
-  bulbDayTag.textContent = `DAY ${day}`;
+
+  if (entry.team) {
+    bulbDayTag.textContent = `Day ${entry.day}:\nWinner : ${entry.team}`;
+    bulbDayTag.style.borderColor = entry.glow || "#d4af37";
+    bulbDayTag.style.color = entry.glow || "";
+    bulbDayTag.style.fontSize = entry.team.length > 14 ? "clamp(0.5rem, 0.8vw, 0.62rem)" : "";
+    bulbDayTag.classList.add("bulb-day-tag--team");
+  } else {
+    bulbDayTag.textContent = `DAY ${entry.day}`;
+    bulbDayTag.style.borderColor = "";
+    bulbDayTag.style.color = "";
+    bulbDayTag.style.fontSize = "";
+    bulbDayTag.classList.remove("bulb-day-tag--team");
+  }
+
+  bulbDayTag.dataset.day = String(entry.day);
+  placeBulbTagForViewport(bulb);
+  bulbDayTag.classList.add("is-visible");
   treeWrapper.classList.add("day-tag-active");
 }
 
 function hideBulbTag() {
   if (treeWrapper) treeWrapper.classList.remove("day-tag-active");
+  if (bulbDayTag) {
+    bulbDayTag.style.borderColor = "";
+    bulbDayTag.style.color = "";
+    bulbDayTag.style.fontSize = "";
+    bulbDayTag.classList.remove("bulb-day-tag--team");
+    bulbDayTag.classList.remove("is-visible");
+    delete bulbDayTag.dataset.day;
+
+    // Reset mobile-fixed placement so desktop positioning works again.
+    if (treeWrapper && bulbDayTag.parentElement !== treeWrapper) {
+      treeWrapper.appendChild(bulbDayTag);
+    }
+    bulbDayTag.style.position = "";
+    bulbDayTag.style.left = "";
+    bulbDayTag.style.top = "";
+    bulbDayTag.style.transform = "";
+    bulbDayTag.style.zIndex = "";
+    bulbDayTag.style.maxWidth = "";
+  }
 }
 
-function zoomToBulb(bulb, day, zoomed) {
+function zoomToBulb(bulb, entry, zoomed) {
   if (!treeWrapper) return;
 
   // Focus styling follows the bulb being zoomed to (not just the current day's bulb).
@@ -514,19 +582,25 @@ function zoomToBulb(bulb, day, zoomed) {
   if (appFrame) appFrame.classList.toggle("bulb-zoom-active", zoomed);
   if (viewBulbBtn) viewBulbBtn.setAttribute("aria-pressed", String(zoomed));
 
-  if (zoomed && bulb && day != null) {
-    showBulbTag(bulb, day);
+  if (zoomed && bulb && entry) {
+    showBulbTag(bulb, entry);
   } else {
     hideBulbTag();
   }
 }
 
-LIT_BULBS.forEach(({ bulb: num, day }) => {
+LIT_BULBS.forEach((entry) => {
+  const { bulb: num, day, src, glow } = entry;
   const bulb = document.getElementById(`bulb-${num}`);
   if (!bulb) return;
 
-  bulb.src = "./Images&Icons/Bulb_Active.png";
+  bulb.src = src || "./Images&Icons/Bulb_Active.png";
   bulb.classList.add("bulb--lit");
+
+  if (glow) {
+    bulb.style.setProperty("--bulb-glow", glow);
+    bulb.classList.add("bulb--team");
+  }
 
   // Clicking any unlocked bulb zooms to it and reveals its own DAY tag.
   bulb.addEventListener("click", (e) => {
@@ -536,14 +610,14 @@ LIT_BULBS.forEach(({ bulb: num, day }) => {
     const isSameZoomedBulb =
       treeWrapper.classList.contains("tree-zoomed") &&
       bulbDayTag &&
-      bulbDayTag.textContent === `DAY ${day}`;
+      bulbDayTag.dataset.day === String(day);
 
     if (isSameZoomedBulb) {
-      zoomToBulb(bulb, day, false);
+      zoomToBulb(bulb, entry, false);
       return;
     }
 
-    zoomToBulb(bulb, day, true);
+    zoomToBulb(bulb, entry, true);
   });
 });
 
@@ -560,14 +634,15 @@ if (activeBulb) {
 function setBulbZoom(zoomed) {
   // "View Current Unlocked Bulb" always targets the current day's bulb.
   const current = LIT_BULBS.find((entry) => entry.bulb === CURRENT_BULB);
-  zoomToBulb(activeBulb, current ? current.day : null, zoomed);
+  zoomToBulb(activeBulb, current || null, zoomed);
 }
 
 if (viewBulbBtn) {
   viewBulbBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const zoomed = treeWrapper && treeWrapper.classList.contains("tree-zoomed");
-    const currentTag = bulbDayTag && bulbDayTag.textContent === `DAY ${LIT_BULBS.find((entry) => entry.bulb === CURRENT_BULB)?.day ?? ""}`;
+    const currentDay = LIT_BULBS.find((entry) => entry.bulb === CURRENT_BULB)?.day;
+    const currentTag = bulbDayTag && bulbDayTag.dataset.day === String(currentDay ?? "");
     // Toggle off only when already zoomed to the current day's bulb; otherwise zoom to current.
     setBulbZoom(!(zoomed && currentTag));
   });
