@@ -1460,6 +1460,18 @@ body {
   transform: translate(12px, -50%) scale(1);
 }
 
+@media (max-width: 600px) {
+  .bulb-day-tag {
+    font-size: 0.72rem;
+    padding: 0.45rem 0.7rem 0.35rem;
+  }
+
+  /* Bulb 1 sits off-center on mobile; nudge toward tree center */
+  #bulb-1 {
+    left: 52% !important;
+  }
+}
+
 /* ===== Event notification banner ===== */
 .event-banner {
   position: absolute;

@@ -96,10 +96,12 @@ function syncNotifDot(key, dotEl) {
 const rulebookDot = document.getElementById("rulebook-dot");
 const colorcodesDot = document.getElementById("colorcodes-dot");
 const announcementDot = document.getElementById("announcement-dot");
+const daycounterDot = document.getElementById("daycounter-dot");
 
-syncNotifDot("mq_seen_rulebook", rulebookDot);
+syncNotifDot("mq_seen_rulebook_v2", rulebookDot);
 syncNotifDot("mq_seen_colorcodes_v1", colorcodesDot);
 syncNotifDot("mq_seen_announcements_v3", announcementDot);
+syncNotifDot("mq_seen_daycounter_v1", daycounterDot);
 
 /*Announcment Button */
 const announcementBtn = document.getElementById("announcement-btn");
@@ -145,6 +147,9 @@ dayCounterBtn.addEventListener("click", (e) => {
   if (dayCounterBtn.disabled) return;
   e.stopPropagation(); // Prevents immediate closing
   dayCounterPanel.classList.toggle("hidden");
+  if (!dayCounterPanel.classList.contains("hidden")) {
+    markSeen("mq_seen_daycounter_v1", daycounterDot);
+  }
 });
 
 // Close when clicking anywhere else on the screen
@@ -156,8 +161,8 @@ document.addEventListener("click", (e) => {
 
 // 2. Countdown Controller (Set to null for 00:00:00 now; add a date string later!)
 // Example for later: const TARGET_CONTEST_TIME = "2026-12-14T10:00:00";
-const TARGET_CONTEST_TIME = "2026-12-19T22:30:00+05:30"; // Day 5 contest end (10:30 PM IST)
-const CURRENT_DAY_TEXT = "DAY 5 CONTEST<br>ENDS IN"; // Easily change to "DAY 2", "DAY 3", etc.
+const TARGET_CONTEST_TIME = "2026-12-20T20:30:00+05:30"; // Day 6 contest start (8:30 PM IST)
+const CURRENT_DAY_TEXT = "DAY 6 CONTEST<br>STARTS IN"; // Easily change to "DAY 2", "DAY 3", etc.
 
 document.getElementById("day-label").innerHTML = CURRENT_DAY_TEXT;
 
@@ -215,7 +220,7 @@ const closeRulebookBtn = document.getElementById("close-rulebook");
 // Open Rulebook popup when book button is clicked
 rulebookBtn.addEventListener("click", () => {
   rulebookModal.classList.remove("hidden");
-  markSeen("mq_seen_rulebook", rulebookDot);
+  markSeen("mq_seen_rulebook_v2", rulebookDot);
 });
 
 // Close Rulebook popup when clicking the X image button
@@ -335,7 +340,11 @@ const eventBannerFill = document.getElementById("event-banner-progress-fill");
 
 // 
 function getCurrentEventMessage() {
-  return `DAY 5 CONTEST ENDS IN ${getRemainingTime().text}, RESULTS OF DAY 1-5 HAS BEEN REVEALED`;
+  if (!TARGET_CONTEST_TIME) return "DAY 6 CONTEST STARTS IN APPROXIMATELY 0 HOURS";
+  const diff = new Date(TARGET_CONTEST_TIME).getTime() - Date.now();
+  if (diff <= 0) return "DAY 6 CONTEST HAS STARTED";
+  const hours = Math.ceil(diff / 3600000);
+  return `DAY 6 CONTEST STARTS IN APPROXIMATELY ${hours} HOURS`;
 }
 
 function showEventBanner() {
@@ -467,15 +476,16 @@ document.querySelectorAll(".bulb").forEach((bulb, index) => {
   window.addEventListener("load", () => window.setTimeout(() => observer.disconnect(), 8000));
 })();
 
-/* Day 5 - Active bulbs + zoom focus */
+/* Day 6 - Active bulbs + zoom focus */
 const LIT_BULBS = [
   { bulb: 7, day: 1, src: "./Images&Icons/Team_Bulbs/Codite.png", glow: "#FF8C00", team: "Codite" },
   { bulb: 3, day: 2, src: "./Images&Icons/Team_Bulbs/Code Blooded.png", glow: "#A020D0", team: "Code Blooded" },
   { bulb: 10, day: 3, src: "./Images&Icons/Team_Bulbs/Questmas Crew.png", glow: "#FF477E", team: "Questmas Crew" },
   { bulb: 16, day: 4, src: "./Images&Icons/Team_Bulbs/The Sin Archbishops.png", glow: "#FF5722", team: "The Sin Archbishops" },
-  { bulb: 5, day: 5, src: "./Images&Icons/Bulb_Active.png" }, // Current day (no winner yet)
+  { bulb: 5, day: 5, src: "./Images&Icons/Bulb_Active.png" }, // Day 5 (winner not set yet)
+  { bulb: 4, day: 6, src: "./Images&Icons/Bulb_Active.png" }, // Current day (no winner yet)
 ]; // Bulbs unlocked so far (stay lit across days)
-const CURRENT_BULB = 5; // Today's unlocked bulb (zoom/tag target)
+const CURRENT_BULB = 4; // Today's unlocked bulb (zoom/tag target)
 
 const treeWrapper = document.querySelector(".tree-wrapper");
 const appFrame = document.querySelector(".app-frame");
@@ -524,10 +534,10 @@ function showBulbTag(bulb, entry) {
   treeWrapper.style.setProperty("--bulb-origin-y", bulb.style.top || "50%");
 
   if (entry.team) {
-    bulbDayTag.textContent = `Day ${entry.day}:\nWinner : ${entry.team}`;
+    bulbDayTag.textContent = `DAY ${entry.day}\n${entry.team.toUpperCase()}`;
     bulbDayTag.style.borderColor = entry.glow || "#d4af37";
     bulbDayTag.style.color = entry.glow || "";
-    bulbDayTag.style.fontSize = entry.team.length > 14 ? "clamp(0.5rem, 0.8vw, 0.62rem)" : "";
+    bulbDayTag.style.fontSize = entry.team.length > 14 ? "clamp(0.56rem, 1.8vw, 0.68rem)" : "";
     bulbDayTag.classList.add("bulb-day-tag--team");
   } else {
     bulbDayTag.textContent = `DAY ${entry.day}`;
