@@ -15,10 +15,10 @@ function updateDayNightTheme() {
     themeTarget.classList.remove("night-bg");
 
     if (bgLayer) {
-      bgLayer.style.backgroundImage = 'url("./Images&Icons/MainBG_Day.png")';
+      bgLayer.style.backgroundImage = 'url("./Images&Icons/MainBG_Day.avif")';
     }
     if (treeImg) {
-      treeImg.src = "./Images&Icons/Day_TreeImage.png";
+      treeImg.src = "./Images&Icons/Day_TreeImage.avif";
     }
   } else {
     // Nighttime (6 PM - 6 AM)
@@ -26,10 +26,10 @@ function updateDayNightTheme() {
     themeTarget.classList.remove("day-bg");
 
     if (bgLayer) {
-      bgLayer.style.backgroundImage = 'url("./Images&Icons/MainBG_Night.png")';
+      bgLayer.style.backgroundImage = 'url("./Images&Icons/MainBG_Night.avif")';
     }
     if (treeImg) {
-      treeImg.src = "./Images&Icons/Night_TreeImage.png";
+      treeImg.src = "./Images&Icons/Night_TreeImage.avif";
     }
   }
 }
@@ -478,14 +478,14 @@ document.querySelectorAll(".bulb").forEach((bulb, index) => {
 
 /* Day 8 - Active bulbs + zoom focus */
 const LIT_BULBS = [
-  { bulb: 7, day: 1, src: "./Images&Icons/Team_Bulbs/Codite.png", glow: "#FF8C00", team: "Codite" },
-  { bulb: 3, day: 2, src: "./Images&Icons/Team_Bulbs/Code Blooded.png", glow: "#A020D0", team: "Code Blooded" },
-  { bulb: 10, day: 3, src: "./Images&Icons/Team_Bulbs/Questmas Crew.png", glow: "#FF477E", team: "Questmas Crew" },
-  { bulb: 16, day: 4, src: "./Images&Icons/Team_Bulbs/The Sin Archbishops.png", glow: "#FF5722", team: "The Sin Archbishops" },
-  { bulb: 5, day: 5, src: "./Images&Icons/Team_Bulbs/Codite.png", glow: "#FF8C00", team: "Codite" },
-  { bulb: 4, day: 6, src: "./Images&Icons/Bulb_Active.png" }, // Day 6 (winner not set yet)
-  { bulb: 9, day: 7, src: "./Images&Icons/Bulb_Active.png" }, // Day 7 (winner not set yet)
-  { bulb: 8, day: 8, src: "./Images&Icons/Bulb_Active.png" }, // Current day (no winner yet)
+  { bulb: 7, day: 1, src: "./Images&Icons/Team_Bulbs/Codite.avif", glow: "#FF8C00", team: "Codite" },
+  { bulb: 3, day: 2, src: "./Images&Icons/Team_Bulbs/Code Blooded.avif", glow: "#A020D0", team: "Code Blooded" },
+  { bulb: 10, day: 3, src: "./Images&Icons/Team_Bulbs/Questmas Crew.avif", glow: "#FF477E", team: "Questmas Crew" },
+  { bulb: 16, day: 4, src: "./Images&Icons/Team_Bulbs/The Sin Archbishops.avif", glow: "#FF5722", team: "The Sin Archbishops" },
+  { bulb: 5, day: 5, src: "./Images&Icons/Team_Bulbs/Codite.avif", glow: "#FF8C00", team: "Codite" },
+  { bulb: 4, day: 6, src: "./Images&Icons/Bulb_Active.avif" }, // Day 6 (winner not set yet)
+  { bulb: 9, day: 7, src: "./Images&Icons/Bulb_Active.avif" }, // Day 7 (winner not set yet)
+  { bulb: 8, day: 8, src: "./Images&Icons/Bulb_Active.avif" }, // Current day (no winner yet)
 ]; // Bulbs unlocked so far (stay lit across days)
 const CURRENT_BULB = 8; // Today's unlocked bulb (zoom/tag target)
 
@@ -606,7 +606,7 @@ LIT_BULBS.forEach((entry) => {
   const bulb = document.getElementById(`bulb-${num}`);
   if (!bulb) return;
 
-  bulb.src = src || "./Images&Icons/Bulb_Active.png";
+  bulb.src = src || "./Images&Icons/Bulb_Active.avif";
   bulb.classList.add("bulb--lit");
 
   if (glow) {

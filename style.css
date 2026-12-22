@@ -325,7 +325,7 @@ body {
   right: calc(1.5rem + var(--side-col-width) + 0.8rem);
   z-index: 600;
 
-  background-image: url("./Images&Icons/DayCounter_BGimage.png");
+  background-image: url("./Images&Icons/DayCounter_BGimage.avif");
   background-size: contain;      /* Preserves exact original pixel sharpness without stretching */
   background-repeat: no-repeat;
   background-position: center;
@@ -456,7 +456,7 @@ body {
 /* Rulebook Parchment Scroll Container */
 .rulebook-bg-container {
   position: relative;
-  background-image: url("./Images&Icons/RuleBook_BGimage.png");
+  background-image: url("./Images&Icons/RuleBook_BGimage.avif");
   background-size: contain;        /* Never stretches or distorts the parchment image */
   background-repeat: no-repeat;
   background-position: center;
@@ -490,7 +490,7 @@ body {
 }
 
 .rulebook-close-btn img {
-  width: 44px;   /* Keeps your RuleBook_CloseIcon.png crisp and unstretched */
+  width: 44px;   /* Keeps your RuleBook_CloseIcon.avif crisp and unstretched */
   height: auto;
   display: block;
 }
@@ -621,7 +621,7 @@ body {
   box-sizing: border-box;
   padding: 8% 7% 10%;
   overflow: hidden;
-  background-image: url("./Images&Icons/ColorCodes_Board.png");
+  background-image: url("./Images&Icons/ColorCodes_Board.avif");
   background-size: contain;
   background-repeat: no-repeat;
   background-position: center;
@@ -912,7 +912,7 @@ body {
 .announcment-bg-container {
   position: relative;
   /* Replace with your exact wooden board filename in Images&Icons */
-  background-image: url("./Images&Icons/AnnouncementsContainer_BGimg.png");
+  background-image: url("./Images&Icons/AnnouncementsContainer_BGimg.avif");
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: center;
@@ -1054,7 +1054,7 @@ body {
 
 /* Styled div with EnterContestButton as background */
 .register-btn {
-  background-image: url("./Images&Icons/EnterContestButton_BGimage.png");
+  background-image: url("./Images&Icons/EnterContestButton_BGimage.avif");
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: center;
@@ -1158,7 +1158,7 @@ body {
   justify-content: center;
   text-align: center;
 
-  background-image: url("./Images&Icons/ViewCurrentBulbTextButton.png");
+  background-image: url("./Images&Icons/ViewCurrentBulbTextButton.avif");
   background-size: 100% 100%;
   background-repeat: no-repeat;
   background-position: center;
