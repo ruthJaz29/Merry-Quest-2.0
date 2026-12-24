@@ -1180,6 +1180,18 @@ body {
   transform: scale(0.98);
 }
 
+.view-current-bulb-btn:disabled {
+  cursor: not-allowed;
+  filter: grayscale(1);
+  opacity: 0.75;
+}
+
+.view-current-bulb-btn:disabled:hover,
+.view-current-bulb-btn:disabled:active {
+  transform: none;
+  filter: grayscale(1);
+}
+
 @media (max-width: 600px) {
   .components {
     right: 0.5rem;

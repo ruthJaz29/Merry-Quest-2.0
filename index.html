@@ -97,7 +97,7 @@
 
       <!-- View Current Bulb (in the side-button flex; bottom-left on desktop) -->
       <div class="view-current-bulb">
-        <button type="button" class="view-current-bulb-btn" id="view-current-bulb-btn" aria-label="View Current Unlocked Bulb">
+        <button type="button" class="view-current-bulb-btn" id="view-current-bulb-btn" aria-label="View Current Unlocked Bulb" disabled aria-disabled="true">
           <img src="./Images&Icons/ViewCurrentBulbIconContainer.avif" alt="" class="view-current-bulb-icon">
           <span class="view-current-bulb-label">VIEW CURRENT<br>UNLOCKED BULB</span>
         </button>
@@ -167,9 +167,9 @@
         <!-- Day tag shown only when the unlocked bulb is opened/zoomed -->
         <span class="bulb-day-tag" id="bulb-day-tag" aria-hidden="true">DAY 9</span>
       </div>
-      <a class="register-link" href="https://forms.gle/nXXc5z2zrGwYurgZ6" id="enter-contest-link" target="_blank" rel="noopener noreferrer">
+      <a class="register-link disabled" aria-disabled="true" tabindex="-1" id="enter-contest-link">
         <div class="register-btn">
-          ENTER CONTEST
+          CONTEST PAUSED
         </div>
       </a>
     </div>
