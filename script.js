@@ -100,8 +100,8 @@ const daycounterDot = document.getElementById("daycounter-dot");
 
 syncNotifDot("mq_seen_rulebook_v2", rulebookDot);
 syncNotifDot("mq_seen_colorcodes_v1", colorcodesDot);
-syncNotifDot("mq_seen_announcements_v4", announcementDot);
-syncNotifDot("mq_seen_daycounter_v8", daycounterDot);
+syncNotifDot("mq_seen_announcements_v5", announcementDot);
+syncNotifDot("mq_seen_daycounter_v9", daycounterDot);
 
 /*Announcment Button */
 const announcementBtn = document.getElementById("announcement-btn");
@@ -111,7 +111,7 @@ const closeAnnouncementBtn = document.getElementById("close-announcement");
 // Open popup when bell/announcement button is clicked
 announcementBtn.addEventListener("click", () => {
   announcementModal.classList.remove("hidden");
-  markSeen("mq_seen_announcements_v4", announcementDot);
+  markSeen("mq_seen_announcements_v5", announcementDot);
 });
 
 // Close popup when clicking the X button
@@ -148,7 +148,7 @@ dayCounterBtn.addEventListener("click", (e) => {
   e.stopPropagation(); // Prevents immediate closing
   dayCounterPanel.classList.toggle("hidden");
   if (!dayCounterPanel.classList.contains("hidden")) {
-    markSeen("mq_seen_daycounter_v8", daycounterDot);
+    markSeen("mq_seen_daycounter_v9", daycounterDot);
   }
 });
 
@@ -161,8 +161,8 @@ document.addEventListener("click", (e) => {
 
 // 2. Countdown Controller (Set to null for 00:00:00 now; add a date string later!)
 // Example for later: const TARGET_CONTEST_TIME = "2026-12-14T10:00:00";
-const TARGET_CONTEST_TIME = "2026-12-26T20:30:00+05:30"; // Day 10 contest start (8:30 PM IST)
-const CURRENT_DAY_TEXT = "DAY 10 CONTEST<br>STARTS IN"; // Easily change to "DAY 2", "DAY 3", etc."
+const TARGET_CONTEST_TIME = "2026-12-26T22:30:00+05:30"; // Day 10 contest end (10:30 PM IST)
+const CURRENT_DAY_TEXT = "DAY 10 CONTEST<br>ENDS IN"; // Easily change to "DAY 2", "DAY 3", etc."
 
 document.getElementById("day-label").innerHTML = CURRENT_DAY_TEXT;
 
@@ -340,11 +340,7 @@ const eventBannerFill = document.getElementById("event-banner-progress-fill");
 
 // 
 function getCurrentEventMessage() {
-  if (!TARGET_CONTEST_TIME) return "DAY 10 CONTEST STARTS IN APPROXIMATELY 0 HOURS";
-  const diff = new Date(TARGET_CONTEST_TIME).getTime() - Date.now();
-  if (diff <= 0) return "DAY 10 CONTEST HAS STARTED";
-  const hours = Math.ceil(diff / 3600000);
-  return `DAY 10 CONTEST STARTS IN APPROXIMATELY ${hours} HOURS`;
+  return `DAY 10 CONTEST ENDS IN ${getRemainingTime().text}`;
 }
 
 function showEventBanner() {
@@ -483,10 +479,10 @@ const LIT_BULBS = [
   { bulb: 10, day: 3, src: "./Images&Icons/Team_Bulbs/Questmas Crew.avif", glow: "#FF477E", team: "Questmas Crew" },
   { bulb: 16, day: 4, src: "./Images&Icons/Team_Bulbs/The Sin Archbishops.avif", glow: "#FF5722", team: "The Sin Archbishops" },
   { bulb: 5, day: 5, src: "./Images&Icons/Team_Bulbs/Codite.avif", glow: "#FF8C00", team: "Codite" },
-  { bulb: 4, day: 6, src: "./Images&Icons/Bulb_Active.avif" }, // Day 6 (winner not set yet)
-  { bulb: 9, day: 7, src: "./Images&Icons/Bulb_Active.avif" }, // Day 7 (winner not set yet)
-  { bulb: 8, day: 8, src: "./Images&Icons/Bulb_Active.avif" }, // Day 8 (winner not set yet)
-  { bulb: 1, day: 9, src: "./Images&Icons/Bulb_Active.avif" }, // Day 9 (winner not set yet)
+  { bulb: 4, day: 6, src: "./Images&Icons/Team_Bulbs/Codite.avif", glow: "#FF8C00", team: "Codite" },
+  { bulb: 9, day: 7, src: "./Images&Icons/Team_Bulbs/Polaris Cipher.avif", glow: "#6336C9", team: "Polaris Cipher" },
+  { bulb: 8, day: 8, src: "./Images&Icons/Team_Bulbs/The Sin Archbishops.avif", glow: "#FF5722", team: "The Sin Archbishops" },
+  { bulb: 1, day: 9, src: "./Images&Icons/Team_Bulbs/Code Blooded.avif", glow: "#A020D0", team: "Code Blooded" },
   { bulb: 15, day: 10, src: "./Images&Icons/Bulb_Active.avif" }, // Current day (no winner yet)
 ]; // Bulbs unlocked so far (stay lit across days)
 const CURRENT_BULB = 15; // Today's unlocked bulb (zoom/tag target)
