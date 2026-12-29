@@ -1452,6 +1452,11 @@ body {
   filter: blur(0.8px) brightness(0.55) saturate(0.6);
 }
 
+/* Mobile stack of bulb day tags, directly below the View Current Bulb button */
+.mobile-bulb-tags {
+  display: none;
+}
+
 /* Small DAY tag beside the unlocked bulb */
 .bulb-day-tag {
   position: absolute;
@@ -1496,6 +1501,24 @@ body {
   .bulb-day-tag {
     font-size: 0.72rem;
     padding: 0.45rem 0.7rem 0.35rem;
+  }
+
+  .mobile-bulb-tags:not(:empty) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.4rem;
+    margin-top: 0.45rem;
+  }
+
+  .mobile-bulb-tags .bulb-day-tag,
+  .mobile-bulb-tags .bulb-day-tag.is-visible {
+    position: static;
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    z-index: auto;
+    max-width: min(220px, calc(100vw - 16px));
   }
 
   /* Bulb 1 sits off-center on mobile; nudge toward tree center */

@@ -540,20 +540,11 @@ function createBulbTag(entry, bulb, index, total) {
   }
 
   if (isMobileView()) {
-    document.body.appendChild(tag);
-    const btn = document.getElementById("view-current-bulb-btn");
-    if (btn) {
-      const rect = btn.getBoundingClientRect();
-      const gap = 8;
-      const tagH = 44;
-      tag.style.position = "fixed";
-      tag.style.left = `${Math.min(rect.left, window.innerWidth - 160)}px`;
-      tag.style.top = `${rect.bottom + 8 + index * (tagH + gap)}px`;
-      tag.style.transform = "none";
-      tag.style.zIndex = "200";
-      tag.style.maxWidth = "min(220px, calc(100vw - 16px))";
-    }
+    // Mobile: always stack tags directly below the "View Current Bulb" button.
+    const stack = document.getElementById("mobile-bulb-tags");
+    (stack || document.body).appendChild(tag);
   } else {
+    // Desktop: position each tag relative to its own bulb inside the tree wrapper.
     treeWrapper.appendChild(tag);
     tag.style.position = "absolute";
     tag.style.left = bulb.style.left || "50%";
@@ -565,16 +556,19 @@ function createBulbTag(entry, bulb, index, total) {
   return tag;
 }
 
+let activeTagEntries = [];
+
 function showBulbTags(entries) {
   if (!treeWrapper) return;
+  activeTagEntries = entries.filter(({ entry, bulb }) => entry && bulb);
   clearBulbTags();
-  const valid = entries.filter(({ entry, bulb }) => entry && bulb);
-  valid.forEach(({ entry, bulb }, i) => createBulbTag(entry, bulb, i, valid.length));
-  treeWrapper.classList.toggle("day-tag-active", valid.length > 0);
+  activeTagEntries.forEach(({ entry, bulb }, i) => createBulbTag(entry, bulb, i, activeTagEntries.length));
+  treeWrapper.classList.toggle("day-tag-active", activeTagEntries.length > 0);
 }
 
 function hideBulbTag() {
   if (treeWrapper) treeWrapper.classList.remove("day-tag-active");
+  activeTagEntries = [];
   clearBulbTags();
 }
 
@@ -737,4 +731,13 @@ document.addEventListener("click", (e) => {
   ) {
     hideBulbTag();
   }
+});
+
+// Re-render visible tags when switching between mobile and desktop layouts.
+let wasMobile = isMobileView();
+window.addEventListener("resize", () => {
+  const nowMobile = isMobileView();
+  if (nowMobile === wasMobile) return;
+  wasMobile = nowMobile;
+  if (activeTagEntries.length) showBulbTags(activeTagEntries);
 });
