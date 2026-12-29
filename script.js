@@ -100,8 +100,8 @@ const daycounterDot = document.getElementById("daycounter-dot");
 
 syncNotifDot("mq_seen_rulebook_v2", rulebookDot);
 syncNotifDot("mq_seen_colorcodes_v1", colorcodesDot);
-syncNotifDot("mq_seen_announcements_v7", announcementDot);
-syncNotifDot("mq_seen_daycounter_v12", daycounterDot);
+syncNotifDot("mq_seen_announcements_v8", announcementDot);
+syncNotifDot("mq_seen_daycounter_v13", daycounterDot);
 
 /*Announcment Button */
 const announcementBtn = document.getElementById("announcement-btn");
@@ -111,7 +111,7 @@ const closeAnnouncementBtn = document.getElementById("close-announcement");
 // Open popup when bell/announcement button is clicked
 announcementBtn.addEventListener("click", () => {
   announcementModal.classList.remove("hidden");
-  markSeen("mq_seen_announcements_v7", announcementDot);
+  markSeen("mq_seen_announcements_v8", announcementDot);
 });
 
 // Close popup when clicking the X button
@@ -148,7 +148,7 @@ dayCounterBtn.addEventListener("click", (e) => {
   e.stopPropagation(); // Prevents immediate closing
   dayCounterPanel.classList.toggle("hidden");
   if (!dayCounterPanel.classList.contains("hidden")) {
-    markSeen("mq_seen_daycounter_v12", daycounterDot);
+    markSeen("mq_seen_daycounter_v13", daycounterDot);
   }
 });
 
@@ -161,8 +161,8 @@ document.addEventListener("click", (e) => {
 
 // 2. Countdown Controller (Set to null for 00:00:00 now; add a date string later!)
 // Example for later: const TARGET_CONTEST_TIME = "2026-12-14T10:00:00";
-const TARGET_CONTEST_TIME = "2026-12-28T22:30:00+05:30"; // Day 12 contest start (8:30 PM IST)
-const CURRENT_DAY_TEXT = "DAY 12 CONTEST<br>ENDS IN "; // Easily change to "DAY 2", "DAY 3", etc."
+const TARGET_CONTEST_TIME = "2026-12-29T20:30:00+05:30"; // Day 13 contest start (8:30 PM IST)
+const CURRENT_DAY_TEXT = "DAY 13 CONTEST<br>STARTS IN"; // Easily change to "DAY 2", "DAY 3", etc."
 
 document.getElementById("day-label").innerHTML = CURRENT_DAY_TEXT;
 
@@ -340,11 +340,11 @@ const eventBannerFill = document.getElementById("event-banner-progress-fill");
 
 // 
 function getCurrentEventMessage() {
-  if (!TARGET_CONTEST_TIME) return "DAY 12 CONTEST STARTS IN APPROXIMATELY 0 HOURS";
+  if (!TARGET_CONTEST_TIME) return "DAY 13 CONTEST STARTS IN APPROXIMATELY 0 HOURS";
   const diff = new Date(TARGET_CONTEST_TIME).getTime() - Date.now();
-  if (diff <= 0) return "DAY 12 CONTEST HAS STARTED";
+  if (diff <= 0) return "DAY 13 CONTEST HAS STARTED";
   const hours = Math.ceil(diff / 3600000);
-  return `DAY 12 CONTEST ENDS IN APPROXIMATELY ${hours} HOURS`;
+  return `DAY 13 CONTEST STARTS IN APPROXIMATELY ${hours} HOURS`;
 }
 
 function showEventBanner() {
@@ -476,7 +476,7 @@ document.querySelectorAll(".bulb").forEach((bulb, index) => {
   window.addEventListener("load", () => window.setTimeout(() => observer.disconnect(), 8000));
 })();
 
-/* Day 12 - Active bulbs + zoom focus */
+/* Day 13 - Active bulbs + zoom focus */
 const LIT_BULBS = [
   { bulb: 7, day: 1, src: "./Images&Icons/Team_Bulbs/Codite.avif", glow: "#FF8C00", team: "Codite" },
   { bulb: 3, day: 2, src: "./Images&Icons/Team_Bulbs/Code Blooded.avif", glow: "#A020D0", team: "Code Blooded" },
@@ -489,9 +489,11 @@ const LIT_BULBS = [
   { bulb: 1, day: 9, src: "./Images&Icons/Team_Bulbs/Code Blooded.avif", glow: "#A020D0", team: "Code Blooded" },
   { bulb: 15, day: 10, src: "./Images&Icons/Bulb_Active.avif" }, // Day 10 (winner not set yet)
   { bulb: 18, day: 11, src: "./Images&Icons/Bulb_Active.avif" }, // Day 11 (winner not set yet)
-  { bulb: 2, day: 12, src: "./Images&Icons/Bulb_Active.avif" }, // Current day (no winner yet)
+  { bulb: 2, day: 12, src: "./Images&Icons/Bulb_Active.avif" }, // Day 12 (winner not set yet)
+  { bulb: 17, day: 13, label: "DAY 13-1", src: "./Images&Icons/Bulb_Active.avif" }, // Current day - Task 1 (no winner yet)
+  { bulb: 6, day: 13, label: "DAY 13-2", src: "./Images&Icons/Bulb_Active.avif" }, // Current day - Task 2 (no winner yet)
 ]; // Bulbs unlocked so far (stay lit across days)
-const CURRENT_BULB = 2; // Today's unlocked bulb (zoom/tag target)
+const CURRENT_BULBS = [17, 6]; // Today's unlocked bulbs (zoom/tag targets)
 
 const treeWrapper = document.querySelector(".tree-wrapper");
 const appFrame = document.querySelector(".app-frame");
@@ -502,95 +504,108 @@ function isMobileView() {
   return window.matchMedia("(max-width: 600px)").matches;
 }
 
-function placeBulbTagForViewport(bulb) {
-  if (!bulbDayTag) return;
+function getBulbEntry(num) {
+  return LIT_BULBS.find((entry) => entry.bulb === num) || null;
+}
+
+function getBulbLabel(entry) {
+  if (!entry) return "";
+  return entry.label || `DAY ${entry.day}`;
+}
+
+function getTagElements() {
+  return Array.from(document.querySelectorAll(".bulb-day-tag"));
+}
+
+function clearBulbTags() {
+  getTagElements().forEach((el) => el.remove());
+}
+
+function createBulbTag(entry, bulb, index, total) {
+  if (!treeWrapper || !entry || !bulb) return null;
+  const tag = document.createElement("span");
+  tag.className = "bulb-day-tag is-visible";
+  tag.setAttribute("aria-hidden", "true");
+  tag.dataset.day = String(entry.day);
+  tag.dataset.bulb = String(entry.bulb);
+
+  if (entry.team) {
+    tag.textContent = `${getBulbLabel(entry)}\n${entry.team.toUpperCase()}`;
+    tag.style.borderColor = entry.glow || "#d4af37";
+    tag.style.color = entry.glow || "";
+    tag.style.fontSize = entry.team.length > 14 ? "clamp(0.56rem, 1.8vw, 0.68rem)" : "";
+    tag.classList.add("bulb-day-tag--team");
+  } else {
+    tag.textContent = getBulbLabel(entry);
+  }
 
   if (isMobileView()) {
-    // On mobile, show the tag below the "View Current Bulb" button (outside transformed tree).
-    if (bulbDayTag.parentElement !== document.body) {
-      document.body.appendChild(bulbDayTag);
-    }
+    document.body.appendChild(tag);
     const btn = document.getElementById("view-current-bulb-btn");
     if (btn) {
       const rect = btn.getBoundingClientRect();
-      bulbDayTag.style.position = "fixed";
-      bulbDayTag.style.left = `${rect.right}px`;
-      bulbDayTag.style.top = `${rect.bottom + 8}px`;
-      bulbDayTag.style.transform = "translateX(-100%)";
-      bulbDayTag.style.zIndex = "200";
-      bulbDayTag.style.maxWidth = "min(220px, calc(100vw - 16px))";
+      const gap = 8;
+      const tagH = 44;
+      tag.style.position = "fixed";
+      tag.style.left = `${Math.min(rect.left, window.innerWidth - 160)}px`;
+      tag.style.top = `${rect.bottom + 8 + index * (tagH + gap)}px`;
+      tag.style.transform = "none";
+      tag.style.zIndex = "200";
+      tag.style.maxWidth = "min(220px, calc(100vw - 16px))";
     }
   } else {
-    // Desktop: keep tag positioned relative to the bulb inside the tree wrapper.
-    if (treeWrapper && bulbDayTag.parentElement !== treeWrapper) {
-      treeWrapper.appendChild(bulbDayTag);
-    }
-    bulbDayTag.style.position = "";
-    bulbDayTag.style.left = "";
-    bulbDayTag.style.top = "";
-    bulbDayTag.style.transform = "";
-    bulbDayTag.style.zIndex = "";
-    bulbDayTag.style.maxWidth = "";
+    treeWrapper.appendChild(tag);
+    tag.style.position = "absolute";
+    tag.style.left = bulb.style.left || "50%";
+    tag.style.top = bulb.style.top || "50%";
+    tag.style.transform = "translate(12px, -50%) scale(1)";
+    tag.style.zIndex = "20";
   }
+
+  return tag;
 }
 
-function showBulbTag(bulb, entry) {
-  if (!treeWrapper || !bulbDayTag || !bulb || !entry) return;
-  treeWrapper.style.setProperty("--bulb-origin-x", bulb.style.left || "50%");
-  treeWrapper.style.setProperty("--bulb-origin-y", bulb.style.top || "50%");
-
-  if (entry.team) {
-    bulbDayTag.textContent = `DAY ${entry.day}\n${entry.team.toUpperCase()}`;
-    bulbDayTag.style.borderColor = entry.glow || "#d4af37";
-    bulbDayTag.style.color = entry.glow || "";
-    bulbDayTag.style.fontSize = entry.team.length > 14 ? "clamp(0.56rem, 1.8vw, 0.68rem)" : "";
-    bulbDayTag.classList.add("bulb-day-tag--team");
-  } else {
-    bulbDayTag.textContent = `DAY ${entry.day}`;
-    bulbDayTag.style.borderColor = "";
-    bulbDayTag.style.color = "";
-    bulbDayTag.style.fontSize = "";
-    bulbDayTag.classList.remove("bulb-day-tag--team");
-  }
-
-  bulbDayTag.dataset.day = String(entry.day);
-  placeBulbTagForViewport(bulb);
-  bulbDayTag.classList.add("is-visible");
-  treeWrapper.classList.add("day-tag-active");
+function showBulbTags(entries) {
+  if (!treeWrapper) return;
+  clearBulbTags();
+  const valid = entries.filter(({ entry, bulb }) => entry && bulb);
+  valid.forEach(({ entry, bulb }, i) => createBulbTag(entry, bulb, i, valid.length));
+  treeWrapper.classList.toggle("day-tag-active", valid.length > 0);
 }
 
 function hideBulbTag() {
   if (treeWrapper) treeWrapper.classList.remove("day-tag-active");
-  if (bulbDayTag) {
-    bulbDayTag.style.borderColor = "";
-    bulbDayTag.style.color = "";
-    bulbDayTag.style.fontSize = "";
-    bulbDayTag.classList.remove("bulb-day-tag--team");
-    bulbDayTag.classList.remove("is-visible");
-    delete bulbDayTag.dataset.day;
+  clearBulbTags();
+}
 
-    // Reset mobile-fixed placement so desktop positioning works again.
-    if (treeWrapper && bulbDayTag.parentElement !== treeWrapper) {
-      treeWrapper.appendChild(bulbDayTag);
-    }
-    bulbDayTag.style.position = "";
-    bulbDayTag.style.left = "";
-    bulbDayTag.style.top = "";
-    bulbDayTag.style.transform = "";
-    bulbDayTag.style.zIndex = "";
-    bulbDayTag.style.maxWidth = "";
-  }
+function setZoomOriginForBulb(bulb) {
+  if (!treeWrapper || !bulb) return;
+  treeWrapper.style.setProperty("--bulb-origin-x", bulb.style.left || "50%");
+  treeWrapper.style.setProperty("--bulb-origin-y", bulb.style.top || "50%");
+}
+
+function setZoomOriginForBulbs(bulbs) {
+  if (!treeWrapper || !bulbs.length) return;
+  const points = bulbs.map((b) => ({
+    x: parseFloat(b.style.left) || 50,
+    y: parseFloat(b.style.top) || 50,
+  }));
+  const avgX = points.reduce((s, p) => s + p.x, 0) / points.length;
+  const avgY = points.reduce((s, p) => s + p.y, 0) / points.length;
+  treeWrapper.style.setProperty("--bulb-origin-x", `${avgX}%`);
+  treeWrapper.style.setProperty("--bulb-origin-y", `${avgY}%`);
+}
+
+function clearFocusedBulbs() {
+  document.querySelectorAll(".bulb--focused").forEach((el) => el.classList.remove("bulb--focused"));
 }
 
 function zoomToBulb(bulb, entry, zoomed) {
   if (!treeWrapper) return;
-
-  // Focus styling follows the bulb being zoomed to (not just the current day's bulb).
-  document.querySelectorAll(".bulb--focused").forEach((el) => el.classList.remove("bulb--focused"));
+  clearFocusedBulbs();
 
   if (bulb) {
-    treeWrapper.style.setProperty("--bulb-origin-x", bulb.style.left || "50%");
-    treeWrapper.style.setProperty("--bulb-origin-y", bulb.style.top || "50%");
+    setZoomOriginForBulb(bulb);
     if (zoomed) bulb.classList.add("bulb--focused");
   }
 
@@ -599,14 +614,48 @@ function zoomToBulb(bulb, entry, zoomed) {
   if (viewBulbBtn) viewBulbBtn.setAttribute("aria-pressed", String(zoomed));
 
   if (zoomed && bulb && entry) {
-    showBulbTag(bulb, entry);
+    showBulbTags([{ bulb, entry }]);
+  } else {
+    hideBulbTag();
+  }
+}
+
+function zoomToCurrentBulbs(zoomed) {
+  if (!treeWrapper) return;
+  clearFocusedBulbs();
+
+  const currentEntries = CURRENT_BULBS.map((num) => ({
+    num,
+    bulb: document.getElementById(`bulb-${num}`),
+    entry: getBulbEntry(num),
+  })).filter((x) => x.bulb && x.entry);
+
+  if (!currentEntries.length) {
+    zoomToBulb(null, null, false);
+    return;
+  }
+
+  if (zoomed) {
+    setZoomOriginForBulbs(currentEntries.map((x) => x.bulb));
+    currentEntries.forEach((x) => x.bulb.classList.add("bulb--focused"));
+  } else {
+    // Keep origin at midpoint for smooth zoom-out
+    setZoomOriginForBulbs(currentEntries.map((x) => x.bulb));
+  }
+
+  treeWrapper.classList.toggle("tree-zoomed", zoomed);
+  if (appFrame) appFrame.classList.toggle("bulb-zoom-active", zoomed);
+  if (viewBulbBtn) viewBulbBtn.setAttribute("aria-pressed", String(zoomed));
+
+  if (zoomed) {
+    showBulbTags(currentEntries);
   } else {
     hideBulbTag();
   }
 }
 
 LIT_BULBS.forEach((entry) => {
-  const { bulb: num, day, src, glow } = entry;
+  const { bulb: num, src, glow } = entry;
   const bulb = document.getElementById(`bulb-${num}`);
   if (!bulb) return;
 
@@ -625,8 +674,8 @@ LIT_BULBS.forEach((entry) => {
 
     const isSameZoomedBulb =
       treeWrapper.classList.contains("tree-zoomed") &&
-      bulbDayTag &&
-      bulbDayTag.dataset.day === String(day);
+      document.querySelector(`.bulb-day-tag[data-bulb="${num}"]`) &&
+      getTagElements().length === 1;
 
     if (isSameZoomedBulb) {
       zoomToBulb(bulb, entry, false);
@@ -637,30 +686,27 @@ LIT_BULBS.forEach((entry) => {
   });
 });
 
-const activeBulb = document.getElementById(`bulb-${CURRENT_BULB}`);
-if (activeBulb) {
-  activeBulb.classList.add("bulb--current");
-  if (treeWrapper) {
-    // Default zoom origin points to the current day's bulb.
-    treeWrapper.style.setProperty("--bulb-origin-x", activeBulb.style.left || "50%");
-    treeWrapper.style.setProperty("--bulb-origin-y", activeBulb.style.top || "50%");
-  }
-}
-
-function setBulbZoom(zoomed) {
-  // "View Current Unlocked Bulb" always targets the current day's bulb.
-  const current = LIT_BULBS.find((entry) => entry.bulb === CURRENT_BULB);
-  zoomToBulb(activeBulb, current || null, zoomed);
+// Mark all current bulbs
+CURRENT_BULBS.forEach((num) => {
+  const b = document.getElementById(`bulb-${num}`);
+  if (b) b.classList.add("bulb--current");
+});
+if (treeWrapper) {
+  const currentBulbEls = CURRENT_BULBS.map((num) => document.getElementById(`bulb-${num}`)).filter(Boolean);
+  if (currentBulbEls.length) setZoomOriginForBulbs(currentBulbEls);
 }
 
 if (viewBulbBtn) {
   viewBulbBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const zoomed = treeWrapper && treeWrapper.classList.contains("tree-zoomed");
-    const currentDay = LIT_BULBS.find((entry) => entry.bulb === CURRENT_BULB)?.day;
-    const currentTag = bulbDayTag && bulbDayTag.dataset.day === String(currentDay ?? "");
-    // Toggle off only when already zoomed to the current day's bulb; otherwise zoom to current.
-    setBulbZoom(!(zoomed && currentTag));
+    const showingCurrent =
+      zoomed &&
+      CURRENT_BULBS.length > 0 &&
+      CURRENT_BULBS.every((num) => document.querySelector(`.bulb-day-tag[data-bulb="${num}"]`)) &&
+      getTagElements().length === CURRENT_BULBS.length;
+    // Toggle off only when already showing the current bulbs view; otherwise zoom to current bulbs.
+    zoomToCurrentBulbs(!showingCurrent);
   });
 }
 
@@ -674,10 +720,12 @@ document.addEventListener("click", (e) => {
     const el = document.getElementById(`bulb-${bulb}`);
     return el && el.contains(e.target);
   });
+  const clickedTag = e.target instanceof Element && e.target.closest(".bulb-day-tag");
 
   if (zoomed) {
     if (viewBulbBtn && viewBulbBtn.contains(e.target)) return;
     if (clickedLitBulb) return;
+    if (clickedTag) return;
     zoomToBulb(null, null, false);
     return;
   }
@@ -685,7 +733,7 @@ document.addEventListener("click", (e) => {
   if (
     tagActive &&
     !clickedLitBulb &&
-    !(bulbDayTag && bulbDayTag.contains(e.target))
+    !clickedTag
   ) {
     hideBulbTag();
   }

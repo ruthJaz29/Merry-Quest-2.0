@@ -827,8 +827,8 @@ body {
 
 /* Scales the tree proportionally like in your Figma frame */
 .hero-tree {
-  height: 70vh;            /* Decreased size: takes 55% of screen height (adjust 50vh–60vh as needed) */
-  max-height: 500px;       
+  height: 60vh;            /* Decreased size: takes 55% of screen height (adjust 50vh–60vh as needed) */
+  max-height: 430px;       
   width: auto;             
   max-width: 85vw;
   object-fit: contain;
@@ -1050,6 +1050,26 @@ body {
   margin-top: -10px; /* Tucks neatly right beneath the tree trunk */
   z-index: 20;
   display: inline-block;
+}
+
+/* Stacked task buttons (Day 13+: two tasks per day) */
+.register-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: -28px;
+  z-index: 20;
+}
+
+.register-actions .register-link {
+  margin-top: 0;
+}
+
+.register-actions .register-btn {
+  width: clamp(210px, 22vw, 290px);
+  height: clamp(46px, 5.8vh, 60px);
+  font-size: clamp(0.85rem, 1.15vw, 1.05rem);
 }
 
 /* Styled div with EnterContestButton as background */
