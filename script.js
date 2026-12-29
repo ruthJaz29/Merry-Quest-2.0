@@ -500,10 +500,6 @@ const appFrame = document.querySelector(".app-frame");
 const viewBulbBtn = document.getElementById("view-current-bulb-btn");
 const bulbDayTag = document.getElementById("bulb-day-tag");
 
-function isMobileView() {
-  return window.matchMedia("(max-width: 600px)").matches;
-}
-
 function getBulbEntry(num) {
   return LIT_BULBS.find((entry) => entry.bulb === num) || null;
 }
@@ -517,12 +513,15 @@ function getTagElements() {
   return Array.from(document.querySelectorAll(".bulb-day-tag"));
 }
 
+function getVisibleBulbNums() {
+  return new Set(getTagElements().map((el) => el.dataset.bulb).filter(Boolean));
+}
+
 function clearBulbTags() {
   getTagElements().forEach((el) => el.remove());
 }
 
-function createBulbTag(entry, bulb, index, total) {
-  if (!treeWrapper || !entry || !bulb) return null;
+function makeBulbTagNode(entry) {
   const tag = document.createElement("span");
   tag.className = "bulb-day-tag is-visible";
   tag.setAttribute("aria-hidden", "true");
@@ -538,32 +537,33 @@ function createBulbTag(entry, bulb, index, total) {
   } else {
     tag.textContent = getBulbLabel(entry);
   }
-
-  if (isMobileView()) {
-    // Mobile: always stack tags directly below the "View Current Bulb" button.
-    const stack = document.getElementById("mobile-bulb-tags");
-    (stack || document.body).appendChild(tag);
-  } else {
-    // Desktop: position each tag relative to its own bulb inside the tree wrapper.
-    treeWrapper.appendChild(tag);
-    tag.style.position = "absolute";
-    tag.style.left = bulb.style.left || "50%";
-    tag.style.top = bulb.style.top || "50%";
-    tag.style.transform = "translate(12px, -50%) scale(1)";
-    tag.style.zIndex = "20";
-  }
-
   return tag;
 }
 
-let activeTagEntries = [];
+function createBulbTag(entry, bulb) {
+  if (!treeWrapper || !entry || !bulb) return;
+
+  // Desktop copy: positioned relative to its bulb inside the tree wrapper.
+  const desktopTag = makeBulbTagNode(entry);
+  desktopTag.style.position = "absolute";
+  desktopTag.style.left = bulb.style.left || "50%";
+  desktopTag.style.top = bulb.style.top || "50%";
+  desktopTag.style.transform = "translate(12px, -50%) scale(1)";
+  desktopTag.style.zIndex = "20";
+  treeWrapper.appendChild(desktopTag);
+
+  // Mobile copy: always stacked below the "View Current Bulb" button.
+  // CSS media queries decide which copy is shown; JS does not branch on viewport width.
+  const stack = document.getElementById("mobile-bulb-tags");
+  if (stack) stack.appendChild(makeBulbTagNode(entry));
+}
 
 function showBulbTags(entries) {
   if (!treeWrapper) return;
-  activeTagEntries = entries.filter(({ entry, bulb }) => entry && bulb);
+  const valid = entries.filter(({ entry, bulb }) => entry && bulb);
   clearBulbTags();
-  activeTagEntries.forEach(({ entry, bulb }, i) => createBulbTag(entry, bulb, i, activeTagEntries.length));
-  treeWrapper.classList.toggle("day-tag-active", activeTagEntries.length > 0);
+  valid.forEach(({ entry, bulb }) => createBulbTag(entry, bulb));
+  treeWrapper.classList.toggle("day-tag-active", valid.length > 0);
 }
 
 function hideBulbTag() {
@@ -666,10 +666,11 @@ LIT_BULBS.forEach((entry) => {
     e.stopPropagation();
     if (!treeWrapper) return;
 
+    const shownBulbs = getVisibleBulbNums();
     const isSameZoomedBulb =
       treeWrapper.classList.contains("tree-zoomed") &&
-      document.querySelector(`.bulb-day-tag[data-bulb="${num}"]`) &&
-      getTagElements().length === 1;
+      shownBulbs.has(String(num)) &&
+      shownBulbs.size === 1;
 
     if (isSameZoomedBulb) {
       zoomToBulb(bulb, entry, false);
@@ -694,11 +695,12 @@ if (viewBulbBtn) {
   viewBulbBtn.addEventListener("click", (e) => {
     e.stopPropagation();
     const zoomed = treeWrapper && treeWrapper.classList.contains("tree-zoomed");
+    const shownBulbs = getVisibleBulbNums();
     const showingCurrent =
       zoomed &&
       CURRENT_BULBS.length > 0 &&
-      CURRENT_BULBS.every((num) => document.querySelector(`.bulb-day-tag[data-bulb="${num}"]`)) &&
-      getTagElements().length === CURRENT_BULBS.length;
+      CURRENT_BULBS.every((num) => shownBulbs.has(String(num))) &&
+      shownBulbs.size === CURRENT_BULBS.length;
     // Toggle off only when already showing the current bulbs view; otherwise zoom to current bulbs.
     zoomToCurrentBulbs(!showingCurrent);
   });
@@ -731,13 +733,4 @@ document.addEventListener("click", (e) => {
   ) {
     hideBulbTag();
   }
-});
-
-// Re-render visible tags when switching between mobile and desktop layouts.
-let wasMobile = isMobileView();
-window.addEventListener("resize", () => {
-  const nowMobile = isMobileView();
-  if (nowMobile === wasMobile) return;
-  wasMobile = nowMobile;
-  if (activeTagEntries.length) showBulbTags(activeTagEntries);
 });

@@ -1497,12 +1497,24 @@ body {
   transform: translate(12px, -50%) scale(1);
 }
 
+@media (min-width: 601px) {
+  .mobile-bulb-tags .bulb-day-tag {
+    display: none !important;
+  }
+}
+
 @media (max-width: 600px) {
   .bulb-day-tag {
     font-size: 0.72rem;
     padding: 0.45rem 0.7rem 0.35rem;
   }
 
+  /* Never show bulb-relative tags on mobile */
+  .tree-wrapper .bulb-day-tag {
+    display: none !important;
+  }
+
+  /* Always stack all bulb displays directly below the View Current Bulb button */
   .mobile-bulb-tags:not(:empty) {
     display: flex;
     flex-direction: column;
@@ -1513,8 +1525,11 @@ body {
 
   .mobile-bulb-tags .bulb-day-tag,
   .mobile-bulb-tags .bulb-day-tag.is-visible {
-    position: static;
-    transform: none;
+    display: inline-flex !important;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    transform: none !important;
     opacity: 1;
     visibility: visible;
     z-index: auto;
