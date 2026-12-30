@@ -101,7 +101,7 @@ const daycounterDot = document.getElementById("daycounter-dot");
 syncNotifDot("mq_seen_rulebook_v2", rulebookDot);
 syncNotifDot("mq_seen_colorcodes_v1", colorcodesDot);
 syncNotifDot("mq_seen_announcements_v9", announcementDot);
-syncNotifDot("mq_seen_daycounter_v16", daycounterDot);
+syncNotifDot("mq_seen_daycounter_v17", daycounterDot);
 
 /*Announcment Button */
 const announcementBtn = document.getElementById("announcement-btn");
@@ -148,7 +148,7 @@ dayCounterBtn.addEventListener("click", (e) => {
   e.stopPropagation(); // Prevents immediate closing
   dayCounterPanel.classList.toggle("hidden");
   if (!dayCounterPanel.classList.contains("hidden")) {
-    markSeen("mq_seen_daycounter_v16", daycounterDot);
+    markSeen("mq_seen_daycounter_v17", daycounterDot);
   }
 });
 
@@ -161,8 +161,8 @@ document.addEventListener("click", (e) => {
 
 // 2. Countdown Controller (Set to null for 00:00:00 now; add a date string later!)
 // Example for later: const TARGET_CONTEST_TIME = "2026-12-14T10:00:00";
-const TARGET_CONTEST_TIME = "2026-12-30T21:30:00+05:30"; // Day 14 Task 1 end (9:30 PM IST)
-const CURRENT_DAY_TEXT = "DAY 14 - TASK 1<br>ENDS IN"; // Easily change to "DAY 2", "DAY 3", etc."
+const TARGET_CONTEST_TIME = "2026-12-30T22:30:00+05:30"; // Day 14 Task 2 end (10:30 PM IST)
+const CURRENT_DAY_TEXT = "DAY 14 - TASK 2<br>ENDS IN"; // Easily change to "DAY 2", "DAY 3", etc."
 
 document.getElementById("day-label").innerHTML = CURRENT_DAY_TEXT;
 
@@ -340,7 +340,7 @@ const eventBannerFill = document.getElementById("event-banner-progress-fill");
 
 // 
 function getCurrentEventMessage() {
-  return `DAY 14 - TASK 1 ENDS IN ${getRemainingTime().text}`;
+  return `DAY 14 - TASK 2 ENDS IN ${getRemainingTime().text}`;
 }
 
 function showEventBanner() {
