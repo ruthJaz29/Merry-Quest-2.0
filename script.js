@@ -139,7 +139,7 @@ const dayCounterPanel = document.getElementById("daycounter-panel");
 
 // The Day Counter is locked until the contest starts.
 // Flip this to true (or remove the `disabled` attribute in index.html) to enable it.
-const DAYCOUNTER_ENABLED = true;
+const DAYCOUNTER_ENABLED = false;
 dayCounterBtn.disabled = !DAYCOUNTER_ENABLED;
 
 // 1. Toggle panel open/close when clicking the Day Counter clock button
@@ -340,7 +340,7 @@ const eventBannerFill = document.getElementById("event-banner-progress-fill");
 
 // 
 function getCurrentEventMessage() {
-  return `FINAL DAY TASK 2 ENDS IN ${getRemainingTime().text}`;
+  return "CONTEST HAS ENDED. RESULTS WILL BE ANNOUNCED SOON";
 }
 
 function showEventBanner() {
