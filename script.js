@@ -161,8 +161,8 @@ document.addEventListener("click", (e) => {
 
 // 2. Countdown Controller (Set to null for 00:00:00 now; add a date string later!)
 // Example for later: const TARGET_CONTEST_TIME = "2026-12-14T10:00:00";
-const TARGET_CONTEST_TIME = "2026-12-31T19:00:00+05:30"; // Final Day Task 1 end (7:00 PM IST)
-const CURRENT_DAY_TEXT = "FINAL DAY TASK 1<br>ENDS IN"; // Easily change to "DAY 2", "DAY 3", etc."
+const TARGET_CONTEST_TIME = "2026-12-31T20:00:00+05:30"; // Final Day Task 2 end (8:00 PM IST)
+const CURRENT_DAY_TEXT = "FINAL DAY TASK 2<br>ENDS IN"; // Easily change to "DAY 2", "DAY 3", etc."
 
 document.getElementById("day-label").innerHTML = CURRENT_DAY_TEXT;
 
@@ -340,7 +340,7 @@ const eventBannerFill = document.getElementById("event-banner-progress-fill");
 
 // 
 function getCurrentEventMessage() {
-  return `FINAL DAY TASK 1 ENDS IN ${getRemainingTime().text}`;
+  return `FINAL DAY TASK 2 ENDS IN ${getRemainingTime().text}`;
 }
 
 function showEventBanner() {
