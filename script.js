@@ -100,8 +100,8 @@ const daycounterDot = document.getElementById("daycounter-dot");
 
 syncNotifDot("mq_seen_rulebook_v2", rulebookDot);
 syncNotifDot("mq_seen_colorcodes_v1", colorcodesDot);
-syncNotifDot("mq_seen_announcements_v9", announcementDot);
-syncNotifDot("mq_seen_daycounter_v17", daycounterDot);
+syncNotifDot("mq_seen_announcements_v10", announcementDot);
+syncNotifDot("mq_seen_daycounter_v18", daycounterDot);
 
 /*Announcment Button */
 const announcementBtn = document.getElementById("announcement-btn");
@@ -111,7 +111,7 @@ const closeAnnouncementBtn = document.getElementById("close-announcement");
 // Open popup when bell/announcement button is clicked
 announcementBtn.addEventListener("click", () => {
   announcementModal.classList.remove("hidden");
-  markSeen("mq_seen_announcements_v9", announcementDot);
+  markSeen("mq_seen_announcements_v10", announcementDot);
 });
 
 // Close popup when clicking the X button
@@ -148,7 +148,7 @@ dayCounterBtn.addEventListener("click", (e) => {
   e.stopPropagation(); // Prevents immediate closing
   dayCounterPanel.classList.toggle("hidden");
   if (!dayCounterPanel.classList.contains("hidden")) {
-    markSeen("mq_seen_daycounter_v17", daycounterDot);
+    markSeen("mq_seen_daycounter_v18", daycounterDot);
   }
 });
 
@@ -161,8 +161,8 @@ document.addEventListener("click", (e) => {
 
 // 2. Countdown Controller (Set to null for 00:00:00 now; add a date string later!)
 // Example for later: const TARGET_CONTEST_TIME = "2026-12-14T10:00:00";
-const TARGET_CONTEST_TIME = "2026-12-30T22:30:00+05:30"; // Day 14 Task 2 end (10:30 PM IST)
-const CURRENT_DAY_TEXT = "DAY 14 - TASK 2<br>ENDS IN"; // Easily change to "DAY 2", "DAY 3", etc."
+const TARGET_CONTEST_TIME = null; // Day 15 time TBD (starts soon)
+const CURRENT_DAY_TEXT = "DAY 15 CONTEST<br>STARTS SOON"; // Easily change to "DAY 2", "DAY 3", etc."
 
 document.getElementById("day-label").innerHTML = CURRENT_DAY_TEXT;
 
@@ -340,7 +340,7 @@ const eventBannerFill = document.getElementById("event-banner-progress-fill");
 
 // 
 function getCurrentEventMessage() {
-  return `DAY 14 - TASK 2 ENDS IN ${getRemainingTime().text}`;
+  return "DAY 15 CONTEST STARTS SOON";
 }
 
 function showEventBanner() {
@@ -472,7 +472,7 @@ document.querySelectorAll(".bulb").forEach((bulb, index) => {
   window.addEventListener("load", () => window.setTimeout(() => observer.disconnect(), 8000));
 })();
 
-/* Day 14 - Active bulbs + zoom focus */
+/* Day 15 - Active bulbs + zoom focus (all 18 bulbs unlocked) */
 const LIT_BULBS = [
   { bulb: 7, day: 1, src: "./Images&Icons/Team_Bulbs/Codite.avif", glow: "#FF8C00", team: "Codite" },
   { bulb: 3, day: 2, src: "./Images&Icons/Team_Bulbs/Code Blooded.avif", glow: "#A020D0", team: "Code Blooded" },
@@ -488,10 +488,12 @@ const LIT_BULBS = [
   { bulb: 2, day: 12, src: "./Images&Icons/Bulb_Active.avif" }, // Day 12 (winner not set yet)
   { bulb: 17, day: 13, label: "DAY 13-1", src: "./Images&Icons/Bulb_Active.avif" }, // Day 13 Task 1 (no winner yet)
   { bulb: 6, day: 13, label: "DAY 13-2", src: "./Images&Icons/Bulb_Active.avif" }, // Day 13 Task 2 (no winner yet)
-  { bulb: 12, day: 14, label: "DAY 14-1", src: "./Images&Icons/Bulb_Active.avif" }, // Current day - Task 1 (no winner yet)
-  { bulb: 13, day: 14, label: "DAY 14-2", src: "./Images&Icons/Bulb_Active.avif" }, // Current day - Task 2 (no winner yet)
+  { bulb: 12, day: 14, label: "DAY 14-1", src: "./Images&Icons/Bulb_Active.avif" }, // Day 14 Task 1 (no winner yet)
+  { bulb: 13, day: 14, label: "DAY 14-2", src: "./Images&Icons/Bulb_Active.avif" }, // Day 14 Task 2 (no winner yet)
+  { bulb: 11, day: 15, label: "DAY 15-1", src: "./Images&Icons/Bulb_Active.avif" }, // Current day - Task 1 (no winner yet)
+  { bulb: 14, day: 15, label: "DAY 15-2", src: "./Images&Icons/Bulb_Active.avif" }, // Current day - Task 2 (no winner yet)
 ]; // Bulbs unlocked so far (stay lit across days)
-const CURRENT_BULBS = [12, 13]; // Today's unlocked bulbs (zoom/tag targets)
+const CURRENT_BULBS = [11, 14]; // Today's unlocked bulbs (zoom/tag targets)
 
 const treeWrapper = document.querySelector(".tree-wrapper");
 const appFrame = document.querySelector(".app-frame");
