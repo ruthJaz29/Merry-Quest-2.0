@@ -169,16 +169,134 @@
 
 
 /*Body Style*/
+html {
+  scrollbar-width: auto;
+  scrollbar-color: #e53935 #fff5f5;
+  scroll-behavior: smooth;
+}
+
+html::-webkit-scrollbar {
+  width: 20px;
+}
+
+html::-webkit-scrollbar-track {
+  background: #fff5f5;
+  border-left: 1px solid #f0dede;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: repeating-linear-gradient(
+    -45deg,
+    #e53935 0px,
+    #e53935 10px,
+    #ffffff 10px,
+    #ffffff 20px
+  );
+  border-radius: 10px;
+  border: 2px solid #fff5f5;
+}
+
+html::-webkit-scrollbar-thumb:hover {
+  background: repeating-linear-gradient(
+    -45deg,
+    #d32f2f 0px,
+    #d32f2f 10px,
+    #ffffff 10px,
+    #ffffff 20px
+  );
+}
+
 body {
   margin: 0;
-  padding: clamp(4px, 0.65vw, 6.5px);
+  padding: 0;
   min-height: 100vh;
   box-sizing: border-box;
-  overflow-x: hidden; /* Prevents horizontal scrolling; vertical scrolls only if content overflows */
+  overflow-x: hidden;
+  overflow-y: auto;
+  background-color: #0a261f;
+}
+
+/* Fixed top navbar */
+.site-nav {
+  position: fixed;
+  top: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: rgba(10, 38, 31, 0.88);
+  border: 1.5px solid rgba(212, 175, 55, 0.75);
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.site-nav-link {
+  display: inline-block;
+  padding: 7px 14px;
+  border-radius: 999px;
+  color: #fff8e7;
+  text-decoration: none;
+  font-family: "Minecraft", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.site-nav-link:hover {
+  background: rgba(212, 175, 55, 0.18);
+  color: #ffd966;
+  transform: translateY(-1px);
+}
+
+.site-nav-link:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+  .site-nav {
+    top: 28px;
+    gap: 2px;
+    padding: 5px 8px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .site-nav-link {
+    padding: 7px 8px;
+    font-size: 0.62rem;
+    letter-spacing: 0.03em;
+  }
+}
+
+/* Scrollable 3-page wrapper */
+.pages-scroll {
+  position: relative;
+  width: 100%;
+}
+
+/* Each page is one viewport tall */
+.page-section {
+  position: relative;
+  min-height: 100vh;
+  padding: clamp(4px, 0.65vw, 6.5px);
+  box-sizing: border-box;
+  transition: background-color 0.6s ease;
+  scroll-margin-top: 0px;
+}
+
+#page-1,
+#page-2,
+#page-3 {
   background-color: #ffffff;
 }
 
-/* Framed inner container that holds the entire site */
+/* Framed inner container that holds each page */
 .app-frame {
   position: relative;
   min-height: calc(100vh - (2 * clamp(4px, 0.65vw, 6.5px)));
@@ -186,16 +304,736 @@ body {
   overflow: clip;
   display: flex;
   flex-direction: column;
-  background-color: rgb(10, 38, 31);
+  background-color: transparent;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
 }
 
-/* Background layer sits behind everything and zooms + blurs when focusing a bulb */
+/* Page 2: stage background + podium */
+#page-2 .app-frame {
+  background-color: #1a120b;
+}
+
+.page2-bg {
+  position: absolute;
+  inset: 0;
+  background-image: url("./Images&Icons/Stage[Page2-BG].avif");
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: cover;
+  transform: scale(1);
+  filter: blur(0);
+  transition: transform 0.35s ease, filter 0.35s ease;
+  z-index: 0;
+}
+
+.page2-content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.page2-effects {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.page2-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  overflow: hidden;
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.page2-frame.popup-open .page2-bg,
+.page2-frame.popup-open .page2-content,
+.page2-frame.popup-open .page2-effects,
+.page2-frame.popup-open .page2-confetti {
+  transform: scale(1.04);
+  filter: blur(4px);
+}
+
+/* Sparkles */
+.page2-sparkles {
+  position: absolute;
+  inset: 0;
+}
+
+.sparkle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff9d6 0%, #ffd966 45%, rgba(255, 217, 102, 0) 72%);
+  box-shadow: 0 0 10px rgba(255, 223, 120, 0.95), 0 0 22px rgba(255, 215, 90, 0.55);
+  opacity: 0.25;
+  transform: scale(0.7);
+  animation: sparkleTwinkle 2.8s ease-in-out infinite;
+}
+
+.sparkle::before,
+.sparkle::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), #fff6bf 50%, rgba(255,255,255,0));
+  border-radius: 2px;
+  transform: translate(-50%, -50%);
+}
+
+.sparkle::before { width: 2px; height: 18px; }
+.sparkle::after { width: 18px; height: 2px; }
+
+@keyframes sparkleTwinkle {
+  0%, 100% { opacity: 0.15; transform: scale(0.55); }
+  35% { opacity: 0.95; transform: scale(1.1); }
+  60% { opacity: 0.35; transform: scale(0.8); }
+}
+
+/* Sparkle positions */
+.s1 { top: 10%; left: 12%; animation-delay: 0s; }
+.s2 { top: 16%; left: 28%; animation-delay: .7s; width: 6px; height: 6px; }
+.s3 { top: 8%; left: 46%; animation-delay: 1.4s; }
+.s4 { top: 14%; left: 66%; animation-delay: .3s; width: 7px; height: 7px; }
+.s5 { top: 10%; left: 84%; animation-delay: 1.9s; }
+.s6 { top: 28%; left: 8%; animation-delay: 1.1s; width: 6px; height: 6px; }
+.s7 { top: 32%; left: 22%; animation-delay: 2.2s; }
+.s8 { top: 26%; left: 38%; animation-delay: .5s; width: 7px; height: 7px; }
+.s9 { top: 34%; left: 58%; animation-delay: 1.7s; }
+.s10 { top: 24%; left: 74%; animation-delay: .9s; width: 6px; height: 6px; }
+.s11 { top: 30%; left: 90%; animation-delay: 2.5s; }
+.s12 { top: 44%; left: 14%; animation-delay: .2s; width: 7px; height: 7px; }
+.s13 { top: 48%; left: 32%; animation-delay: 1.3s; }
+.s14 { top: 42%; left: 52%; animation-delay: 2.0s; width: 6px; height: 6px; }
+.s15 { top: 46%; left: 70%; animation-delay: .8s; }
+.s16 { top: 52%; left: 86%; animation-delay: 1.6s; width: 7px; height: 7px; }
+.s17 { top: 18%; left: 54%; animation-delay: 2.8s; width: 6px; height: 6px; }
+.s18 { top: 40%; left: 44%; animation-delay: 1.0s; }
+
+/* Confetti */
+.confetti {
+  position: absolute;
+  top: -12%;
+  width: 10px;
+  height: 16px;
+  background: #ffd966;
+  opacity: 0.85;
+  border-radius: 2px;
+  transform: translateY(-20px) rotate(0deg);
+  animation: confettiFall linear infinite;
+}
+
+.confetti::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: rgba(255,255,255,0.25);
+  border-radius: 1px;
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 0.9; }
+  100% {
+    transform: translate3d(var(--drift, 30px), 115vh, 0) rotate(360deg);
+    opacity: 0.75;
+  }
+}
+
+.c1  { left: 5%;  width: 10px; height: 16px; background:#e53935; animation-duration: 7.5s; animation-delay: 0s; --drift: 35px; }
+.c2  { left: 12%; width: 8px;  height: 12px; background:#2eaf5d; animation-duration: 8.8s; animation-delay: 1.2s; --drift: -25px; }
+.c3  { left: 18%; width: 11px; height: 18px; background:#ffd966; animation-duration: 7.2s; animation-delay: 2.4s; --drift: 20px; }
+.c4  { left: 26%; width: 7px;  height: 14px; background:#f5f5f5; animation-duration: 9.2s; animation-delay: .6s; --drift: -35px; }
+.c5  { left: 34%; width: 10px; height: 10px; background:#e53935; animation-duration: 8.1s; animation-delay: 3.2s; --drift: 28px; border-radius: 50%; }
+.c6  { left: 42%; width: 9px;  height: 18px; background:#2eaf5d; animation-duration: 7.8s; animation-delay: 1.8s; --drift: -20px; }
+.c7  { left: 50%; width: 12px; height: 14px; background:#ffd966; animation-duration: 9.5s; animation-delay: 4.0s; --drift: 32px; }
+.c8  { left: 58%; width: 8px;  height: 16px; background:#4fc3f7; animation-duration: 7.0s; animation-delay: .9s; --drift: -30px; }
+.c9  { left: 64%; width: 10px; height: 10px; background:#ffffff; animation-duration: 8.6s; animation-delay: 2.8s; --drift: 24px; border-radius: 50%; }
+.c10 { left: 72%; width: 9px;  height: 18px; background:#e53935; animation-duration: 7.6s; animation-delay: 1.5s; --drift: -22px; }
+.c11 { left: 78%; width: 12px; height: 12px; background:#2eaf5d; animation-duration: 9.0s; animation-delay: 3.6s; --drift: 18px; }
+.c12 { left: 84%; width: 8px;  height: 15px; background:#ffd966; animation-duration: 8.3s; animation-delay: .3s; --drift: -28px; }
+.c13 { left: 90%; width: 10px; height: 18px; background:#ff7043; animation-duration: 7.4s; animation-delay: 2.1s; --drift: 26px; }
+.c14 { left: 96%; width: 7px;  height: 12px; background:#4fc3f7; animation-duration: 9.4s; animation-delay: 4.6s; --drift: -18px; }
+.c15 { left: 30%; width: 10px; height: 16px; background:#2eaf5d; animation-duration: 8.9s; animation-delay: 5.2s; --drift: 30px; }
+.c16 { left: 68%; width: 9px;  height: 14px; background:#ffd966; animation-duration: 7.9s; animation-delay: 5.8s; --drift: -24px; }
+
+.page2-podium {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(58vw, 610px);
+  height: auto;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  filter: contrast(0.82) brightness(0.96);
+}
+
+.podium-text-containers {
+  position: absolute;
+  left: 50%;
+  bottom: min(10vw, 110px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: clamp(8px, 2vw, 24px);
+  align-items: flex-end;
+  justify-content: center;
+  width: min(58vw, 610px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.podium-text-box {
+  min-width: 0;
+  width: 32%;
+  min-height: 84px;
+  padding: 14px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: "Minecraft", monospace;
+  box-sizing: border-box;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.podium-text-box:hover {
+  filter: brightness(1.15);
+}
+
+.podium-text-box--1:hover {
+  transform: translateY(-3px);
+}
+.podium-text-box--1:active {
+  transform: translateY(0);
+}
+
+.podium-text-box--2:hover {
+  transform: translateX(5px) translateY(-3px);
+}
+.podium-text-box--2:active {
+  transform: translateX(5px) translateY(0);
+}
+
+.podium-text-box--3:hover {
+  transform: translateX(-5px) translateY(-3px);
+}
+.podium-text-box--3:active {
+  transform: translateX(-5px) translateY(0);
+}
+
+.podium-text-box--1 {
+  order: 2; /* center */
+  margin-bottom: clamp(130px, calc(9vw + 60px), 180px);
+  border: 3px solid transparent;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72)) padding-box,
+    linear-gradient(to bottom, #FF8C00, #A020D0) border-box;
+}
+
+.podium-text-box--2 {
+  order: 1; /* left */
+  margin-bottom: clamp(68px, calc(4.5vw + 40px), 100px);
+  border: 3px solid transparent;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72)) padding-box,
+    linear-gradient(to bottom, #FF477E, #FF477E) border-box;
+  transform: translateX(5px);
+}
+
+.podium-text-box--3 {
+  order: 3; /* right */
+  margin-bottom: clamp(30px, calc(2.5vw + 20px), 50px);
+  border: 3px solid transparent;
+  background:
+    linear-gradient(rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.72)) padding-box,
+    linear-gradient(to bottom, #FF5722, #FF5722) border-box;
+  transform: translateX(-5px);
+}
+
+.podium-team {
+  display: block;
+  font-size: clamp(0.9rem, 1.8vw, 1.25rem);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.podium-team--codite {
+  color: #FF8C00;
+}
+
+.podium-team--amp {
+  color: #ffffff;
+  font-size: 0.9em;
+  margin: 4px 0;
+}
+
+.podium-team--codeblooded {
+  color: #A020D0;
+}
+
+.podium-team--questmas {
+  color: #FF477E;
+}
+
+.podium-team--sinarch {
+  color: #FF5722;
+}
+
+/* Team popup overlay */
+.team-popup-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.team-popup-overlay.is-open {
+  display: flex;
+}
+
+.team-popup-layout {
+  width: 100%;
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.team-popup-layout.layout-first {
+  justify-content: center;
+}
+
+.team-popup-layout.layout-second {
+  justify-content: flex-start;
+  padding-left: clamp(10px, 4vw, 60px);
+}
+
+.team-popup-layout.layout-third {
+  justify-content: flex-end;
+  padding-right: clamp(10px, 4vw, 60px);
+}
+
+.team-popup-card {
+  width: min(340px, 42vw);
+  min-height: 220px;
+  padding: 22px 22px 20px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.78);
+  border: 3px solid #d4af37;
+  color: #fff;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  font-family: "Minecraft", monospace;
+  animation: teamPopupZoom 0.25s ease;
+  position: relative;
+}
+
+@keyframes teamPopupZoom {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.team-popup-title {
+  margin: 0 0 16px;
+  font-size: clamp(0.9rem, 1.6vw, 1.15rem);
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.team-popup-members {
+  margin: 0;
+  padding-left: 1.2em;
+  list-style: decimal;
+  font-size: clamp(0.8rem, 1.3vw, 1rem);
+  line-height: 1.9;
+  color: #f3f3f3;
+}
+
+.team-popup-members li::marker {
+  color: var(--team-color, #ffd966);
+  font-weight: 700;
+}
+
+.team-popup-bulbs {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: clamp(0.78rem, 1.2vw, 0.95rem);
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: #ffd966;
+  text-transform: uppercase;
+}
+
+.team-popup-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.team-popup-close:hover {
+  background: rgba(255,255,255,0.14);
+}
+
+@media (max-width: 700px) {
+  .page2-podium {
+    width: min(90vw, 520px);
+    bottom: 50%;
+    transform: translate(-50%, 68%);
+  }
+  .podium-text-containers {
+    bottom: calc(50% - min(11vw, 62px));
+    gap: 6px;
+    width: min(90vw, 520px);
+  }
+  .podium-text-box {
+    min-width: 0;
+    padding: 8px 5px;
+    min-height: 48px;
+    border-radius: 8px;
+  }
+  .podium-team {
+    font-size: clamp(0.5rem, 2.6vw, 0.78rem);
+    line-height: 1.2;
+  }
+  .podium-text-box--1 {
+    margin-bottom: clamp(56px, 13.5vw, 94px);
+  }
+  .podium-text-box--2 {
+    margin-bottom: clamp(28px, 7.8vw, 53px);
+    transform: translateX(3px);
+  }
+  .podium-text-box--3 {
+    margin-bottom: clamp(8px, 3.2vw, 22px);
+    transform: translateX(-3px);
+  }
+  .podium-text-box--2:hover { transform: translateX(3px) translateY(-3px); }
+  .podium-text-box--2:active { transform: translateX(3px) translateY(0); }
+  .podium-text-box--3:hover { transform: translateX(-3px) translateY(-3px); }
+  .podium-text-box--3:active { transform: translateX(-3px) translateY(0); }
+
+  .team-popup-layout {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .team-popup-layout.layout-second,
+  .team-popup-layout.layout-third {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .team-popup-card {
+    width: min(340px, 88vw);
+    min-height: 0;
+    padding: 18px 16px;
+  }
+}
+
+/* Page 3: gallery */
+#page-3 .app-frame {
+  background-color: #ead7b7;
+}
+
+.page3-frame {
+  justify-content: center;
+  align-items: center;
+  padding: 32px 20px;
+}
+
+.gallery-wrap {
+  width: min(100%, 1200px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.5vw, 28px);
+}
+
+.gallery-viewport {
+  width: min(78vw, 980px);
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.35);
+  border: 2px solid rgba(107, 74, 43, 0.25);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+  position: relative;
+}
+
+.gallery-slide {
+  display: none;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.gallery-slide.is-active {
+  display: block;
+}
+
+.gallery-badges {
+  position: absolute;
+  top: 10px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  z-index: 2;
+}
+
+.gallery-badge {
+  background: #fffff0;
+  color: #5a3d22;
+  font-family: "Minecraft", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  border: 1px solid rgba(90, 61, 34, 0.18);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.gallery-badge--award {
+  padding: 12px 20px;
+  font-size: clamp(0.8rem, 1.4vw, 1.05rem);
+  min-width: 180px;
+  text-align: center;
+}
+
+.gallery-badge--team {
+  padding: 8px 14px;
+  font-size: clamp(0.65rem, 1.1vw, 0.85rem);
+  min-width: 130px;
+  text-align: center;
+}
+
+.gallery-link {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  display: inline-block;
+  padding: 10px 14px;
+  background: rgba(255, 255, 240, 0.92);
+  color: #5a3d22;
+  font-family: "Minecraft", monospace;
+  font-size: clamp(0.62rem, 1vw, 0.82rem);
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  border: 1px solid rgba(90, 61, 34, 0.18);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+}
+
+.gallery-link:hover {
+  background: #fffff0;
+  text-decoration: underline;
+}
+
+.gallery-link--static {
+  cursor: default;
+}
+
+.gallery-link--static:hover {
+  text-decoration: none;
+}
+
+.gallery-slide img,
+.gallery-placeholder {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.gallery-slide img {
+  object-fit: cover;
+}
+
+.gallery-slide .gallery-image {
+  display: none;
+}
+
+.gallery-slide .gallery-image.is-active,
+.gallery-slide .gallery-image:only-of-type {
+  display: block;
+}
+
+.gallery-slide--contain {
+  background: #000;
+}
+
+.gallery-slide--contain .gallery-image {
+  object-fit: contain;
+  object-position: center;
+  background: #000;
+}
+
+.gallery-slide--contain .gallery-placeholder {
+  background: #000;
+  color: #f5f5f5;
+}
+
+.gallery-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #f3e4c9 0%, #dcc8a6 100%);
+  color: #6b4a2b;
+  font-family: "Minecraft", monospace;
+  font-size: clamp(1rem, 2.4vw, 1.8rem);
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+
+.gallery-arrow {
+  width: 56px;
+  height: 56px;
+  border: 2px solid rgba(107, 74, 43, 0.35);
+  border-radius: 50%;
+  background: rgba(255, 248, 235, 0.75);
+  color: #6b4a2b;
+  font-size: 1.8rem;
+  line-height: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: transform 0.15s ease, background-color 0.2s ease;
+  flex: 0 0 auto;
+}
+
+.gallery-arrow:hover {
+  background: rgba(255, 248, 235, 0.95);
+  transform: scale(1.05);
+}
+
+.gallery-arrow:active {
+  transform: scale(0.98);
+}
+
+.gallery-counter {
+  margin: 16px 0 0;
+  font-family: "Minecraft", monospace;
+  font-size: 0.9rem;
+  color: #6b4a2b;
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .page3-frame {
+    padding: 14px 10px;
+    overflow: hidden;
+  }
+  .gallery-wrap {
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+  }
+  .gallery-viewport {
+    width: min(94vw, 680px);
+    aspect-ratio: 16 / 9;
+  }
+  .gallery-arrow {
+    width: 44px;
+    height: 44px;
+    font-size: 1.3rem;
+  }
+  .gallery-arrow--left,
+  .gallery-arrow--right {
+    transform: rotate(90deg);
+  }
+  .gallery-arrow--left:hover,
+  .gallery-arrow--right:hover {
+    transform: rotate(90deg) scale(1.05);
+  }
+  .gallery-arrow--left:active,
+  .gallery-arrow--right:active {
+    transform: rotate(90deg) scale(0.98);
+  }
+  .gallery-counter {
+    margin-top: 10px;
+    font-size: 0.72rem;
+  }
+  .gallery-badge--award {
+    font-size: clamp(0.5rem, 2.2vw, 0.75rem);
+    padding: 7px 10px;
+    min-width: 0;
+  }
+  .gallery-badge--team {
+    font-size: clamp(0.45rem, 1.8vw, 0.65rem);
+    padding: 5px 8px;
+    min-width: 0;
+  }
+  .gallery-link {
+    font-size: clamp(0.45rem, 1.8vw, 0.65rem);
+    padding: 6px 8px;
+    right: 10px;
+    bottom: 10px;
+  }
+  .gallery-badges {
+    top: 8px;
+    left: 10px;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 900px) and (orientation: landscape) {
+  .gallery-wrap {
+    gap: 10px;
+  }
+  .gallery-arrow {
+    width: 42px;
+    height: 42px;
+    font-size: 1.3rem;
+  }
+  .gallery-viewport {
+    width: min(72vw, 980px);
+  }
+}
+
+/* Page 1: image background layer (zooms + blurs when focusing a bulb) */
 .background-layer {
   position: absolute;
   inset: 0;
+  border-radius: 24px;
   z-index: 0;
   background-color: rgb(10, 38, 31);
   background-size: cover;
@@ -871,6 +1709,40 @@ body {
   filter: drop-shadow(0 0 3px var(--bulb-glow)) drop-shadow(0 0 7px var(--bulb-glow));
 }
 
+/* Team candy canes on the tree */
+.candy-cane {
+  position: absolute;
+  width: 4.0%;
+  height: auto;
+  z-index: 11;
+  cursor: pointer;
+  transition: transform 0.2s ease, filter 0.2s ease;
+  transform: translate(-50%, -50%);
+}
+
+.candy-cane:hover {
+  transform: translate(-50%, -50%) scale(1.18);
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.85));
+}
+
+.candy-cane--flip {
+  transform: translate(-50%, -50%) scaleX(-1);
+}
+
+.candy-cane--flip:hover {
+  transform: translate(-50%, -50%) scaleX(-1) scale(1.18);
+}
+
+.candy-cane--focused {
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.95)) drop-shadow(0 0 16px var(--cane-glow, rgba(255,255,255,0.5)));
+}
+
+@media (max-width: 600px) {
+  .candy-cane {
+    width: 6.8%;
+  }
+}
+
 .bulb--team:hover {
   transform: translate(-50%, -50%) scale(1.25);
   filter: drop-shadow(0 0 6px var(--bulb-glow)) drop-shadow(0 0 14px var(--bulb-glow));
@@ -1134,128 +2006,17 @@ body {
   filter: grayscale(1);
 }
 
-/* View Current Bulb button (bottom-left on desktop, last item in the side flex on mobile) */
-.view-current-bulb {
-  position: fixed;
-  left: clamp(8px, 1.8vw, 20px);
-  bottom: clamp(20px, 3vw, 36px);
-  width: clamp(140px, 18vw, 260px);
-  height: clamp(140px, 18vw, 260px);
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.view-current-bulb-btn {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(2px, 0.3vw, 4px);
-  background: transparent;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  transition: transform 0.2s ease, filter 0.2s ease;
-}
-
-.view-current-bulb-icon {
-  width: min(224px, 86%);
-  height: auto;
-  display: block;
-}
-
-.view-current-bulb-label {
-  width: min(260px, 100%);
-  min-height: clamp(34px, 4.2vw, 52px);
-  box-sizing: border-box;
-  padding: 0.35rem 0.6rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-
-  background-image: url("./Images&Icons/ViewCurrentBulbTextButton.avif");
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  background-position: center;
-
-  font-family: "Minecraft";
-  font-size: clamp(0.55rem, 0.85vw, 0.78rem);
-  font-weight: 600;
-  line-height: 1.25;
-  color: #1a1105;
-  letter-spacing: 0.5px;
-}
-
-.view-current-bulb-btn:hover {
-  transform: scale(1.03);
-  filter: brightness(1.06);
-}
-
-.view-current-bulb-btn:active {
-  transform: scale(0.98);
-}
-
-.view-current-bulb-btn:disabled {
-  cursor: not-allowed;
-  filter: grayscale(1);
-  opacity: 0.75;
-}
-
-.view-current-bulb-btn:disabled:hover,
-.view-current-bulb-btn:disabled:active {
-  transform: none;
-  filter: grayscale(1);
-}
-
 @media (max-width: 600px) {
   .components {
     right: 0.5rem;
     align-items: flex-end;
-  }
-
-  .view-current-bulb {
-    position: static;
-    width: auto;
-    height: auto;
-    display: block;
-  }
-
-  .view-current-bulb-btn {
-    width: fit-content;
-    max-width: 100%;
-    height: auto;
-  }
-
-  .view-current-bulb-icon {
-    display: none;
-  }
-
-  /* Match the Music Off button's sizing at this breakpoint */
-  .view-current-bulb-label {
-    width: auto;
-    min-height: auto;
-    padding: 0.45rem 0.85rem;
-    font-size: 0.75rem;
-    line-height: 1;
-  }
-}
-
-@media (max-width: 450px) {
-  .view-current-bulb-label {
-    padding: 0.35rem 0.6rem;
-    font-size: 0.62rem;
   }
 }
 
 /* ===== Loading Screen ===== */
 /* White splash shown on every page load/reload (inside the framed container) */
 .loading-screen {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 10000; /* Above snow (9999) and modals (2000) */
   background-color: #ffffff;
@@ -1542,106 +2303,7 @@ body {
   }
 }
 
-/* ===== Event notification banner ===== */
-.event-banner {
-  position: absolute;
-  top: 1.5rem;
-  left: 21rem;
-  right: calc(1.5rem + var(--side-col-width) + 1rem);
-  width: auto;
-  transform: none;
-  z-index: 1500;
-  background: linear-gradient(180deg, rgba(18, 52, 38, 0.97), rgba(10, 36, 26, 0.97));
-  border: 2px solid #d62828;
-  border-radius: 10px;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35), 0 0 0 2px rgba(47, 158, 95, 0.35);
-  padding: 0.8rem 1rem 0;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-.event-banner.hidden {
-  display: none;
-}
-
-.event-banner.fade-out {
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-
-.event-banner-text {
-  margin: 0 0 0.65rem 0;
-  text-align: center;
-  font-family: "Minecraft", monospace;
-  font-size: clamp(0.62rem, 1.15vw, 0.95rem);
-  line-height: 1.5;
-  color: #f6ecd2;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-}
-
-.event-banner-label {
-  color: #ff6b6b;
-  margin-right: 0.35rem;
-}
-
-.event-banner-progress {
-  width: 100%;
-  height: 8px;
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
-  overflow: hidden;
-  margin-bottom: 0.55rem;
-}
-
-.event-banner-progress-fill {
-  width: 0%;
-  height: 100%;
-  background-image: repeating-linear-gradient(
-    45deg,
-    #d62828 0,
-    #d62828 10px,
-    #ffffff 10px,
-    #ffffff 20px,
-    #1f8f52 20px,
-    #1f8f52 30px,
-    #ffffff 30px,
-    #ffffff 40px
-  );
-  background-size: 57px 57px;
-  border-radius: 999px;
-  transition: width 0.1s linear;
-  animation: banner-candy-scroll 0.8s linear infinite;
-}
-
-@keyframes banner-candy-scroll {
-  from { background-position: 0 0; }
-  to { background-position: 57px 0; }
-}
-
-@media (max-width: 1100px) {
-  .event-banner {
-    top: 8.5rem;
-    left: 1rem;
-    right: 1rem;
-    width: auto;
-  }
-}
-
 @media (max-width: 450px) {
-  .event-banner {
-    top: 13.5rem;
-    left: 0.75rem;
-    right: 0.75rem;
-    width: auto;
-    padding: 0.7rem 0.75rem 0;
-  }
-
-  .event-banner-text {
-    font-size: 0.58rem;
-    line-height: 1.6;
-  }
-
   .register-btn {
     width: min(82vw, 280px);
     height: clamp(54px, 8vh, 70px);
@@ -1715,8 +2377,7 @@ body {
   .bulb,
   .stars,
   .shooting-star,
-  .register-btn::after,
-  .event-banner-progress-fill {
+  .register-btn::after {
     animation: none !important;
   }
 

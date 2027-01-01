@@ -201,12 +201,6 @@ function updateCountdown() {
   minsEl.textContent = String(remaining.minutes).padStart(2, "0");
   secsEl.textContent = String(remaining.seconds).padStart(2, "0");
 
-  // Keep the CURRENT EVENT banner in sync while it is visible.
-  const banner = document.getElementById("event-banner");
-  const bannerMessage = document.getElementById("event-banner-message");
-  if (banner && bannerMessage && !banner.classList.contains("hidden")) {
-    bannerMessage.textContent = getCurrentEventMessage();
-  }
 }
 
 updateCountdown();
@@ -333,41 +327,6 @@ async function loadColorCodes() {
 
 loadColorCodes();
 
-/* Event notification banner */
-const eventBanner = document.getElementById("event-banner");
-const eventBannerMessage = document.getElementById("event-banner-message");
-const eventBannerFill = document.getElementById("event-banner-progress-fill");
-
-// 
-function getCurrentEventMessage() {
-  return "CONTEST HAS ENDED. RESULTS WILL BE ANNOUNCED SOON";
-}
-
-function showEventBanner() {
-  if (!eventBanner || !eventBannerMessage || !eventBannerFill) return;
-
-  eventBannerMessage.textContent = getCurrentEventMessage();
-  eventBanner.classList.remove("hidden", "fade-out");
-  eventBannerFill.style.transition = "none";
-  eventBannerFill.style.width = "0%";
-
-  // Fill bar left-to-right over 7 seconds, then dismiss
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      eventBannerFill.style.transition = "width 7s linear";
-      eventBannerFill.style.width = "100%";
-    });
-  });
-
-  window.setTimeout(() => {
-    eventBanner.classList.add("fade-out");
-    window.setTimeout(() => {
-      eventBanner.classList.add("hidden");
-      eventBanner.classList.remove("fade-out");
-    }, 350);
-  }, 7000);
-}
-
 /* Loading Screen */
 const loadingScreen = document.getElementById("loading-screen");
 
@@ -383,7 +342,6 @@ if (loadingScreen) {
 
     loadingScreen.classList.add("hidden");
     window.setTimeout(() => loadingScreen.remove(), FADE_MS);
-    showEventBanner();
   }
 
   function finishLoading() {
@@ -401,9 +359,6 @@ if (loadingScreen) {
 
   // Safety net: never let the splash screen get stuck on screen
   window.setTimeout(hideLoadingScreen, 5000);
-} else {
-  // If loading screen is missing, still show the banner on load
-  window.addEventListener("load", showEventBanner, { once: true });
 }
 
 /* Stagger the tree bulbs so they twinkle independently instead of in unison */
@@ -483,21 +438,21 @@ const LIT_BULBS = [
   { bulb: 9, day: 7, src: "./Images&Icons/Team_Bulbs/Polaris Cipher.avif", glow: "#6336C9", team: "Polaris Cipher" },
   { bulb: 8, day: 8, src: "./Images&Icons/Team_Bulbs/The Sin Archbishops.avif", glow: "#FF5722", team: "The Sin Archbishops" },
   { bulb: 1, day: 9, src: "./Images&Icons/Team_Bulbs/Code Blooded.avif", glow: "#A020D0", team: "Code Blooded" },
-  { bulb: 15, day: 10, src: "./Images&Icons/Bulb_Active.avif" }, // Day 10 (winner not set yet)
-  { bulb: 18, day: 11, src: "./Images&Icons/Bulb_Active.avif" }, // Day 11 (winner not set yet)
-  { bulb: 2, day: 12, src: "./Images&Icons/Bulb_Active.avif" }, // Day 12 (winner not set yet)
-  { bulb: 17, day: 13, label: "DAY 13-1", src: "./Images&Icons/Bulb_Active.avif" }, // Day 13 Task 1 (no winner yet)
-  { bulb: 6, day: 13, label: "DAY 13-2", src: "./Images&Icons/Bulb_Active.avif" }, // Day 13 Task 2 (no winner yet)
-  { bulb: 12, day: 14, label: "DAY 14-1", src: "./Images&Icons/Bulb_Active.avif" }, // Day 14 Task 1 (no winner yet)
-  { bulb: 13, day: 14, label: "DAY 14-2", src: "./Images&Icons/Bulb_Active.avif" }, // Day 14 Task 2 (no winner yet)
-  { bulb: 11, day: 15, label: "DAY 15-1", src: "./Images&Icons/Bulb_Active.avif" }, // Current day - Task 1 (no winner yet)
-  { bulb: 14, day: 15, label: "DAY 15-2", src: "./Images&Icons/Bulb_Active.avif" }, // Current day - Task 2 (no winner yet)
+  { bulb: 15, day: 10, src: "./Images&Icons/Team_Bulbs/Code Blooded.avif", glow: "#A020D0", team: "Code Blooded" },
+  { bulb: 18, day: 11, src: "./Images&Icons/Team_Bulbs/Code Blooded.avif", glow: "#A020D0", team: "Code Blooded" },
+  { bulb: 2, day: 12, src: "./Images&Icons/Team_Bulbs/Quardrax.avif", glow: "#008C45", team: "Quardrax" },
+  { bulb: 17, day: 13, label: "DAY 13-1", src: "./Images&Icons/Team_Bulbs/Questmas Crew.avif", glow: "#FF477E", team: "Questmas Crew" },
+  { bulb: 6, day: 13, label: "DAY 13-2", src: "./Images&Icons/Team_Bulbs/Merry Commit.avif", glow: "#00BFEF", team: "Merry Commit" },
+  { bulb: 12, day: 14, label: "DAY 14-1", src: "./Images&Icons/Team_Bulbs/Code Blooded.avif", glow: "#A020D0", team: "Code Blooded" },
+  { bulb: 13, day: 14, label: "DAY 14-2", src: "./Images&Icons/Team_Bulbs/Questmas Crew.avif", glow: "#FF477E", team: "Questmas Crew" },
+  { bulb: 11, day: 15, label: "DAY 15-1", src: "./Images&Icons/Team_Bulbs/Codite.avif", glow: "#FF8C00", team: "Codite" },
+  { bulb: 14, day: 15, label: "DAY 15-2", src: "./Images&Icons/Team_Bulbs/Codite.avif", glow: "#FF8C00", team: "Codite" }
 ]; // Bulbs unlocked so far (stay lit across days)
 const CURRENT_BULBS = [11, 14]; // Today's unlocked bulbs (zoom/tag targets)
 
 const treeWrapper = document.querySelector(".tree-wrapper");
 const appFrame = document.querySelector(".app-frame");
-const viewBulbBtn = document.getElementById("view-current-bulb-btn");
+
 const bulbDayTag = document.getElementById("bulb-day-tag");
 
 function getBulbEntry(num) {
@@ -525,10 +480,17 @@ function makeBulbTagNode(entry) {
   const tag = document.createElement("span");
   tag.className = "bulb-day-tag is-visible";
   tag.setAttribute("aria-hidden", "true");
-  tag.dataset.day = String(entry.day);
-  tag.dataset.bulb = String(entry.bulb);
+  if (entry.day != null) tag.dataset.day = String(entry.day);
+  if (entry.bulb != null) tag.dataset.bulb = String(entry.bulb);
+  if (entry.caneId) tag.dataset.cane = String(entry.caneId);
 
-  if (entry.team) {
+  if (entry.caneId && entry.team) {
+    tag.textContent = entry.team.toUpperCase();
+    tag.style.borderColor = entry.glow || "#d4af37";
+    tag.style.color = entry.glow || "";
+    tag.style.fontSize = entry.team.length > 14 ? "clamp(0.56rem, 1.8vw, 0.68rem)" : "";
+    tag.classList.add("bulb-day-tag--team");
+  } else if (entry.team) {
     tag.textContent = `${getBulbLabel(entry)}\n${entry.team.toUpperCase()}`;
     tag.style.borderColor = entry.glow || "#d4af37";
     tag.style.color = entry.glow || "";
@@ -548,10 +510,8 @@ function createBulbTag(entry, bulb) {
   desktopTag.style.position = "absolute";
   desktopTag.style.left = bulb.style.left || "50%";
   desktopTag.style.top = bulb.style.top || "50%";
-  // Bulb 13 sits close to Bulb 12 on PC; place 12 above and 13 to the right to avoid overlap.
-  desktopTag.style.transform = entry.bulb === 13
-    ? "translate(12px, -50%) scale(1)"
-    : "translate(-50%, calc(-100% - 12px)) scale(1)";
+  // Place tag to the right of the bulb on desktop.
+  desktopTag.style.transform = "translate(12px, -50%) scale(1)";
   desktopTag.style.zIndex = "20";
   treeWrapper.appendChild(desktopTag);
 
@@ -594,7 +554,10 @@ function setZoomOriginForBulbs(bulbs) {
 }
 
 function clearFocusedBulbs() {
-  document.querySelectorAll(".bulb--focused").forEach((el) => el.classList.remove("bulb--focused"));
+  document.querySelectorAll(".bulb--focused, .candy-cane--focused").forEach((el) => {
+    el.classList.remove("bulb--focused");
+    el.classList.remove("candy-cane--focused");
+  });
 }
 
 function zoomToBulb(bulb, entry, zoomed) {
@@ -603,12 +566,12 @@ function zoomToBulb(bulb, entry, zoomed) {
 
   if (bulb) {
     setZoomOriginForBulb(bulb);
-    if (zoomed) bulb.classList.add("bulb--focused");
+    if (zoomed) bulb.classList.add(bulb.classList.contains("candy-cane") ? "candy-cane--focused" : "bulb--focused");
   }
 
   treeWrapper.classList.toggle("tree-zoomed", zoomed);
   if (appFrame) appFrame.classList.toggle("bulb-zoom-active", zoomed);
-  if (viewBulbBtn) viewBulbBtn.setAttribute("aria-pressed", String(zoomed));
+
 
   if (zoomed && bulb && entry) {
     showBulbTags([{ bulb, entry }]);
@@ -642,7 +605,7 @@ function zoomToCurrentBulbs(zoomed) {
 
   treeWrapper.classList.toggle("tree-zoomed", zoomed);
   if (appFrame) appFrame.classList.toggle("bulb-zoom-active", zoomed);
-  if (viewBulbBtn) viewBulbBtn.setAttribute("aria-pressed", String(zoomed));
+
 
   if (zoomed) {
     showBulbTags(currentEntries);
@@ -694,20 +657,64 @@ if (treeWrapper) {
   if (currentBulbEls.length) setZoomOriginForBulbs(currentBulbEls);
 }
 
-if (viewBulbBtn) {
-  viewBulbBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const zoomed = treeWrapper && treeWrapper.classList.contains("tree-zoomed");
-    const shownBulbs = getVisibleBulbNums();
-    const showingCurrent =
-      zoomed &&
-      CURRENT_BULBS.length > 0 &&
-      CURRENT_BULBS.every((num) => shownBulbs.has(String(num))) &&
-      shownBulbs.size === CURRENT_BULBS.length;
-    // Toggle off only when already showing the current bulbs view; otherwise zoom to current bulbs.
-    zoomToCurrentBulbs(!showingCurrent);
+
+/* Team candy canes (one per team) */
+const TEAM_CANDY_CANES = [
+  { id: "cane-hohobiggies", team: "Ho-ho biggies", glow: "#FF3030", src: "./Images&Icons/Team_Canes/Ho-ho biggies.avif", top: "20%", left: "56%", flip: true },
+  { id: "cane-codite", team: "Codite", glow: "#FF8C00", src: "./Images&Icons/Team_Canes/Codite.avif", top: "28%", left: "38%" },
+  { id: "cane-questmascrew", team: "Questmas Crew", glow: "#FF477E", src: "./Images&Icons/Team_Canes/Questmas Crew.avif", top: "35%", left: "63%" },
+  { id: "cane-fourmula", team: "Fourmula", glow: "#55C900", src: "./Images&Icons/Team_Canes/Fourmula.avif", top: "14%", left: "50%", flip: true },
+  { id: "cane-quardrax", team: "Quardrax", glow: "#008C45", src: "./Images&Icons/Team_Canes/Quardrax.avif", top: "49%", left: "30%" },
+  { id: "cane-sinarchbishops", team: "The Sin Archbishops", glow: "#FF5722", src: "./Images&Icons/Team_Canes/The Sin Archbishops.avif", top: "56%", left: "70%", flip: true },
+  { id: "cane-merrycommit", team: "Merry Commit", glow: "#00BFEF", src: "./Images&Icons/Team_Canes/Merry Commit.avif", top: "60%", left: "44%" },
+  { id: "cane-whiletruewarriors", team: "while(True)Warriors", glow: "#2455E8", src: "./Images&Icons/Team_Canes/while(True)Warriors.avif", top: "70%", left: "72%", flip: true },
+  { id: "cane-polariscipher", team: "Polaris Cipher", glow: "#6336C9", src: "./Images&Icons/Team_Canes/Polaris Cipher.avif", top: "72%", left: "28%" },
+  { id: "cane-codeblooded", team: "Code Blooded", glow: "#A020D0", src: "./Images&Icons/Team_Canes/Code Blooded.avif", top: "75%", left: "50%", flip: true },
+  { id: "cane-doomsday", team: "Doomsday", glow: "#E600A9", src: "./Images&Icons/Team_Canes/Doomsday.avif", top: "82%", left: "38%", flip: true },
+  { id: "cane-quantumhacks", team: "Quantum hacks", glow: "#F5F7FF", src: "./Images&Icons/Team_Canes/Quantum hacks.avif", top: "84%", left: "66%" }
+];
+
+function initTeamCandyCanes() {
+  if (!treeWrapper) return;
+  TEAM_CANDY_CANES.forEach((cane) => {
+    const el = document.createElement("img");
+    el.src = cane.src;
+    el.alt = `${cane.team} candy cane`;
+    el.className = "candy-cane" + (cane.flip ? " candy-cane--flip" : "");
+    el.id = cane.id;
+    el.style.top = cane.top;
+    el.style.left = cane.left;
+    el.style.setProperty("--cane-glow", cane.glow);
+    el.loading = "lazy";
+    el.decoding = "async";
+
+    const entry = { caneId: cane.id, team: cane.team, glow: cane.glow };
+
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (!treeWrapper) return;
+
+      const shownBulbs = getVisibleBulbNums();
+      const shownCane = getTagElements().some((t) => t.dataset.cane === cane.id);
+      const isSameZoomedCane =
+        treeWrapper.classList.contains("tree-zoomed") &&
+        shownCane &&
+        shownBulbs.size === 0 &&
+        getTagElements().length === 1;
+
+      if (isSameZoomedCane) {
+        zoomToBulb(el, entry, false);
+        return;
+      }
+
+      zoomToBulb(el, entry, true);
+    });
+
+    treeWrapper.appendChild(el);
   });
 }
+
+initTeamCandyCanes();
 
 // Clicking anywhere else closes the zoom / bulb-revealed tag; other controls still handle their own click.
 document.addEventListener("click", (e) => {
@@ -719,11 +726,12 @@ document.addEventListener("click", (e) => {
     const el = document.getElementById(`bulb-${bulb}`);
     return el && el.contains(e.target);
   });
+  const clickedCandyCane = e.target instanceof Element && !!e.target.closest(".candy-cane");
   const clickedTag = e.target instanceof Element && e.target.closest(".bulb-day-tag");
 
   if (zoomed) {
-    if (viewBulbBtn && viewBulbBtn.contains(e.target)) return;
-    if (clickedLitBulb) return;
+
+    if (clickedLitBulb || clickedCandyCane) return;
     if (clickedTag) return;
     zoomToBulb(null, null, false);
     return;
@@ -732,8 +740,170 @@ document.addEventListener("click", (e) => {
   if (
     tagActive &&
     !clickedLitBulb &&
+    !clickedCandyCane &&
     !clickedTag
   ) {
     hideBulbTag();
   }
 });
+
+/* Navbar: scroll to section top so the full section is in view */
+document.querySelectorAll('.site-nav-link[href^="#"]').forEach((link) => {
+  link.addEventListener('click', (e) => {
+    const id = link.getAttribute('href');
+    const target = id ? document.querySelector(id) : null;
+    if (!target) return;
+    e.preventDefault();
+    const top = target.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  });
+});
+
+/* ===== Page 2: Team podium popups ===== */
+(() => {
+  const frame = document.getElementById("page2-frame");
+  const overlay = document.getElementById("team-popup-overlay");
+  const layout = document.getElementById("team-popup-layout");
+  if (!frame || !overlay || !layout) return;
+
+  const TEAMS = {
+    codite: {
+      name: "CODITE",
+      color: "#FF8C00",
+      bulbs: 5,
+      members: ["NAVIN RAJAA P", "BALA PRAMITHRAN R", "BOOPATHI V", "PALVANNAN A"],
+    },
+    codeblooded: {
+      name: "CODE BLOODED",
+      color: "#A020D0",
+      bulbs: 5,
+      members: ["HEMA CHANDRIKA D", "FATHIMA SAMEEHA A", "BENISHA PROS A", "BHAVA DARSHINI N"],
+    },
+    questmas: {
+      name: "QUESTMAS CREW",
+      color: "#FF477E",
+      bulbs: 3,
+      members: ["MURALIDHARAN J", "ERLINA R", "PRITHIKA R", "PONMAGAL E"],
+    },
+    sinarch: {
+      name: "THE SIN ARCHBISHOPS",
+      color: "#FF5722",
+      bulbs: 2,
+      members: ["JEFFERY RUFUS P", "MADHAVAKUMAR D", "JOHOVIT V", "NAVYA SIYYADULA"],
+    },
+  };
+
+  const POPUPS = {
+    first: { layout: "layout-first", teams: ["codite", "codeblooded"] },
+    second: { layout: "layout-first", teams: ["questmas"] },
+    third: { layout: "layout-first", teams: ["sinarch"] },
+  };
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function teamCard(teamKey) {
+    const team = TEAMS[teamKey];
+    if (!team) return "";
+    const members = team.members
+      .map((m) => `<li>${escapeHtml(m)}</li>`)
+      .join("");
+    return `
+      <div class="team-popup-card" style="border-color:${team.color};">
+        <button type="button" class="team-popup-close" aria-label="Close popup">×</button>
+        <p class="team-popup-title" style="color:${team.color};">TEAM NAME : ${escapeHtml(team.name)}</p>
+        <ol class="team-popup-members" style="--team-color:${team.color};">${members}</ol>
+        <p class="team-popup-bulbs">NUMBER OF BULBS : ${team.bulbs}</p>
+      </div>
+    `;
+  }
+
+  function openPopup(key) {
+    const config = POPUPS[key];
+    if (!config) return;
+    layout.className = `team-popup-layout ${config.layout}`;
+    layout.innerHTML = config.teams.map(teamCard).join("");
+    overlay.classList.add("is-open");
+    overlay.setAttribute("aria-hidden", "false");
+    frame.classList.add("popup-open");
+  }
+
+  function closePopup() {
+    overlay.classList.remove("is-open");
+    overlay.setAttribute("aria-hidden", "true");
+    frame.classList.remove("popup-open");
+    layout.innerHTML = "";
+    layout.className = "team-popup-layout";
+  }
+
+  document.querySelectorAll("[data-popup]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openPopup(btn.getAttribute("data-popup"));
+    });
+  });
+
+  overlay.addEventListener("click", (e) => {
+    const target = e.target;
+    if (target instanceof Element && target.closest(".team-popup-close")) {
+      closePopup();
+      return;
+    }
+    if (target instanceof Element && !target.closest(".team-popup-card")) {
+      closePopup();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && overlay.classList.contains("is-open")) closePopup();
+  });
+})();
+
+/* ===== Page 3: Gallery ===== */
+(() => {
+  const slides = Array.from(document.querySelectorAll(".gallery-slide"));
+  const prev = document.getElementById("gallery-prev");
+  const next = document.getElementById("gallery-next");
+  const counter = document.getElementById("gallery-counter");
+  if (!slides.length || !prev || !next) return;
+
+  let index = slides.findIndex((s) => s.classList.contains("is-active"));
+  if (index < 0) index = 0;
+
+  function render() {
+    slides.forEach((slide, i) => slide.classList.toggle("is-active", i === index));
+    if (counter) counter.textContent = `${index + 1} / ${slides.length}`;
+  }
+
+  prev.addEventListener("click", () => {
+    index = (index - 1 + slides.length) % slides.length;
+    render();
+  });
+
+  next.addEventListener("click", () => {
+    index = (index + 1) % slides.length;
+    render();
+  });
+
+  // Auto-rotate images within a slide (e.g. slide 1 has two images)
+  slides.forEach((slide) => {
+    const images = Array.from(slide.querySelectorAll(".gallery-image"));
+    if (images.length <= 1) return;
+    const intervalMs = Number(slide.getAttribute("data-rotate-interval")) || 5000;
+    let imgIndex = images.findIndex((img) => img.classList.contains("is-active"));
+    if (imgIndex < 0) imgIndex = 0;
+
+    window.setInterval(() => {
+      imgIndex = (imgIndex + 1) % images.length;
+      images.forEach((img, i) => img.classList.toggle("is-active", i === imgIndex));
+    }, intervalMs);
+  });
+
+  render();
+})();
